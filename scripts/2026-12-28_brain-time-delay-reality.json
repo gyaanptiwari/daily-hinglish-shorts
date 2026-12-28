@@ -1,0 +1,130 @@
+{
+  "title": "Aapka brain reality ko 0.5 seconds delay se dekhta hai!",
+  "slug": "brain-time-delay-reality",
+  "category": "science",
+  "bgm": "mystery",
+  "episode_tag": "DAILY FACT #01",
+  "description": "Kya aapko pata hai ki humara dimag hamesha 500 milliseconds purane past mein jeeta hai? Janiye yeh astonishing neuroscience fact.",
+  "hashtags": [
+    "#shorts",
+    "#hindifacts",
+    "#science",
+    "#brain",
+    "#mindblowing"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "NEUROSCIENCE MYSTERY",
+      "headline": "Aap Aaj Ka Din Nahin Dekh Rahe!",
+      "subtext": "Your brain is living in the past",
+      "narration": "Aap jo abhi apni aankhon se dekh rahe ho, woh sach mein present nahi hai!",
+      "icon": "eye",
+      "sfx": "impact",
+      "accent_words": [
+        "sach mein",
+        "present nahi hai"
+      ]
+    },
+    {
+      "id": 2,
+      "template": "big_stat",
+      "eyebrow": "TIME DELAY FACT",
+      "headline": "Reality Ka Time Lag",
+      "subtext": "Processing sensory inputs takes time",
+      "narration": "Human brain ko light aur sound signals ko process karke image banane mein aadhi second yaani paanch sau milliseconds lagte hain.",
+      "icon": "clock",
+      "sfx": "pop",
+      "stat_value": 500,
+      "stat_suffix": "MS",
+      "stat_label": "BRAIN DELAY",
+      "accent_words": [
+        "paanch sau milliseconds",
+        "time lag"
+      ]
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "SCIENCE TRUTH",
+      "headline": "Actual vs Brain View",
+      "subtext": "Physics vs human biology",
+      "narration": "Iska matlab hai ki aap duniya ka live version kabhi dekh hi nahi sakte, aap hamesha purana past dekh rahe ho.",
+      "icon": "flask",
+      "sfx": "whoosh",
+      "left_title": "ACTUAL",
+      "left_value": "LIVE NOW",
+      "right_title": "BRAIN VIEW",
+      "right_value": "0.5S PAST",
+      "accent_words": [
+        "live version",
+        "past"
+      ]
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "WHY IT HAPPENS",
+      "headline": "Dimag Aisa Kyun Karta Hai?",
+      "subtext": "Survival mechanism of human evolution",
+      "narration": "Kyunki signals ko travel karne aur neurons ko decode karne mein thoda waqt lagta hai.",
+      "icon": "atom",
+      "sfx": "whoosh",
+      "badge": "BIOLOGY",
+      "bullets": [
+        "Signals travel slowly",
+        "Neurons decode data"
+      ],
+      "accent_words": [
+        "thoda waqt",
+        "neurons"
+      ]
+    },
+    {
+      "id": 5,
+      "template": "timeline_year",
+      "eyebrow": "HISTORICAL DISCOVERY",
+      "headline": "Benjamin Libet Experiment",
+      "subtext": "Proving the neural delay in conscious awareness",
+      "narration": "Nineteen eighties mein scientist Benjamin Libet ne is reality ko first time lab mein prove kiya tha.",
+      "icon": "book",
+      "sfx": "whoosh",
+      "year": "1983",
+      "event_label": "LIBET EXPERIMENT",
+      "accent_words": [
+        "Benjamin Libet",
+        "prove kiya tha"
+      ]
+    },
+    {
+      "id": 6,
+      "template": "reveal_twist",
+      "eyebrow": "MIND BLOWN",
+      "headline": "You Are A Time Traveler!",
+      "subtext": "Technically living in the past",
+      "narration": "Toh technically, hum sab ek chote se time travel bubble mein jee rahe hain.",
+      "icon": "rocket",
+      "sfx": "impact",
+      "accent_words": [
+        "time travel bubble"
+      ]
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "SHARE THIS TRUTH",
+      "headline": "Shock Your Friends!",
+      "subtext": "Comment your thoughts below",
+      "narration": "Agar mind blow hua ho toh is video ko share karo aur aise hi amazing science facts ke liye follow karo!",
+      "icon": "sparkles",
+      "sfx": "chime",
+      "accent_words": [
+        "share karo",
+        "follow karo"
+      ]
+    }
+  ],
+  "generated_at": "2026-12-28T11:34:33.748440+00:00",
+  "generator": "gemini"
+}

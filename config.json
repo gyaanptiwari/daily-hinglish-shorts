@@ -1,0 +1,40 @@
+{
+  "channel_name": "Kissa & Vigyan",
+  "channel_handle": "@KissaVigyan",
+  "niche": "Interesting facts, science, history & mind-blowing mysteries",
+  "language": "Hinglish (Romanized Hindi + natural English terms)",
+  "target_duration_sec": [45, 60],
+  "scene_count": [6, 8],
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "quality": "high"
+  },
+  "tts": {
+    "engine": "gemini",
+    "gemini_model": "gemini-3.8-flash-tts",
+    "gemini_voice": "Charon",
+    "gemini_style": "warm, energetic, natural young Indian male YouTube Shorts storyteller, conversational Hinglish, human rhythm and curiosity",
+    "voice": "hi-IN-MadhurNeural",
+    "fallback_voice": "en-IN-PrabhatNeural",
+    "rate": "+2%",
+    "pitch": "+0Hz",
+    "volume": "+0%"
+  },
+  "audio": {
+    "caption_engine": "auto",
+    "whisper_model": "base",
+    "scene_pad_after_sec": 0.14,
+    "hook_lead_in_sec": 0.06,
+    "outro_hold_sec": 0.55,
+    "bgm_volume": 0.10,
+    "sfx_volume": 0.30,
+    "target_lufs": -14.0
+  },
+  "llm": {
+    "provider": "auto",
+    "gemini_model": "gemini-3.5-flash-lite",
+    "openai_model": "gpt-4o-mini"
+  }
+}

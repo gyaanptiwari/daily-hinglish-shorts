@@ -1,0 +1,88 @@
+name: Daily Hinglish Short Generator
+
+on:
+  schedule:
+    # Runs every day at 9:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Optional custom topic (leave blank for auto-picked viral fact)'
+        required: false
+        default: ''
+      voice:
+        description: 'Gemini TTS voice (Charon, Puck, Orus, Fenrir, Kore, Aoede)'
+        required: false
+        default: 'Charon'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies (CPU PyTorch + Whisper + EdgeTTS)
+        run: |
+          pip install --no-cache-dir edge-tts numpy
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir openai-whisper
+
+      - name: Install HyperFrames and headless Chromium
+        run: |
+          npm install -g hyperframes --allow-scripts=esbuild
+          hyperframes browser ensure
+
+      - name: Generate and render daily Short
+        env:
+          GEMINI_RAW_API_KEY: ${{ secrets.GEMINI_RAW_API_KEY }}
+          INPUT_TOPIC: ${{ github.event.inputs.topic }}
+          INPUT_VOICE: ${{ github.event.inputs.voice }}
+        run: |
+          ARGS=(--generate --quality standard)
+          if [ -n "$INPUT_TOPIC" ]; then
+            ARGS+=(--topic "$INPUT_TOPIC")
+          fi
+          if [ -n "$INPUT_VOICE" ]; then
+            ARGS+=(--voice "$INPUT_VOICE")
+          fi
+          ./run_daily.sh "${ARGS[@]}"
+
+      - name: Upload MP4, SRT, and Upload Kit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-short-${{ github.run_number }}
+          path: |
+            output/*.mp4
+            output/*.srt
+            output/*_UPLOAD_KIT.txt
+            output/*_meta.json
+            TRACKER.md
+            tracker.csv
+          retention-days: 30
+
+      - name: Commit updated tracker and script history
+        run: |
+          git config user.name "daily-shorts-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add history.json tracker.json tracker.csv TRACKER.md scripts/
+          git diff --cached --quiet || git commit -m "chore: log daily Short #${{ github.run_number }}"
+          git push

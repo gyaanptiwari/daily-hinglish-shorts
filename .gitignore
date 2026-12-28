@@ -1,0 +1,20 @@
+# Runtime/generated heavy files (saved as GitHub Actions Artifacts instead)
+projects/
+output/*.mp4
+output/*_snapshots/
+output/*.log
+
+# Keep Upload Kits, SRTs, and metadata if created locally, or ignore output/ completely:
+output/
+
+# Secrets & local env
+.env
+.env.*
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# OS / temp
+.DS_Store
+*.tmp

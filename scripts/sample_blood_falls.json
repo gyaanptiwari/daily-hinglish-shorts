@@ -1,0 +1,102 @@
+{
+  "title": "Antarctica ka Blood Falls Mystery!",
+  "slug": "antarctica-blood-falls-mystery",
+  "category": "science",
+  "bgm": "mystery",
+  "episode_tag": "DAILY FACT #01",
+  "description": "Antarctica mein ek waterfall hai jo barf ke beech khoon jaisa laal paani bahata hai. Jaaniye iska asli science!",
+  "hashtags": ["#shorts", "#sciencefacts", "#hindifacts", "#hinglish", "#antarctica", "#bloodfalls", "#dailyfacts"],
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "ANTARCTICA MYSTERY",
+      "headline": "Barf Mein Khoon Ka Waterfall?!",
+      "subtext": "Ye koi horror movie nahi — 100% real hai",
+      "narration": "Kya aapko pata hai, Antarctica ki safed barf ke beech ek aisa waterfall hai, jiska paani khoon jaisa laal hai?",
+      "icon": "wave",
+      "sfx": "impact",
+      "accent_words": ["Antarctica", "waterfall", "khoon", "laal"]
+    },
+    {
+      "id": 2,
+      "template": "timeline_year",
+      "eyebrow": "FIRST DISCOVERY",
+      "year": "1911",
+      "event_label": "TAYLOR GLACIER",
+      "headline": "Scientists Bhi Shock Ho Gaye",
+      "subtext": "Ise naam diya gaya: Blood Falls",
+      "narration": "Saal 1911 mein explorers ne ise pehli baar dekha, aur darr gaye ki kahin barf khoon se toh nahi rangi. Ise naam diya Blood Falls.",
+      "icon": "compass",
+      "sfx": "whoosh",
+      "accent_words": ["1911", "explorers", "Blood", "Falls"]
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "MYTH VS REALITY",
+      "headline": "Laal Rang Ka Asli Raaz",
+      "left_title": "OLD MYTH",
+      "left_value": "Red Algae",
+      "right_title": "REAL SCIENCE",
+      "right_value": "Iron Oxide",
+      "subtext": "Bilkul waise jaise lohe par zang lagta hai",
+      "narration": "Saalon tak log samjhte rahe ki ye laal rang algae ki wajah se hai. Lekin asli wajah thi — liquid iron!",
+      "icon": "flask",
+      "sfx": "whoosh",
+      "accent_words": ["algae", "liquid", "iron"]
+    },
+    {
+      "id": 4,
+      "template": "big_stat",
+      "eyebrow": "TRAPPED UNDERGROUND",
+      "stat_value": "20",
+      "stat_suffix": "LAKH SAAL",
+      "stat_label": "Barf Ke Neeche Band Paani",
+      "headline": "Ek Secret Salt Lake!",
+      "subtext": "Zero sunlight, zero oxygen, super salty",
+      "narration": "Glacier ke neeche kareeb 20 lakh saal purani ek namkeen jheel band hai, jismein iron bhara hua hai.",
+      "icon": "mountain",
+      "sfx": "pop",
+      "accent_words": ["20", "lakh", "namkeen", "iron"]
+    },
+    {
+      "id": 5,
+      "template": "fact_card",
+      "eyebrow": "CHEMICAL REACTION",
+      "badge": "SCIENCE SECRET",
+      "headline": "Hawa Lagte Hi Zang!",
+      "subtext": "Instant oxidation turns clear water red",
+      "bullets": [
+        "Super salty paani -17°C par bhi nahi jamta",
+        "Oxygen milte hi iron turant rust banta hai"
+      ],
+      "narration": "Jab ye iron-rich paani bahar aakar hawa ki oxygen se milta hai, toh turant rust yaani zang ban kar khoon jaisa laal ho jaata hai!",
+      "icon": "atom",
+      "sfx": "whoosh",
+      "accent_words": ["oxygen", "rust", "zang", "laal"]
+    },
+    {
+      "id": 6,
+      "template": "reveal_twist",
+      "eyebrow": "MIND-BLOWING TWIST",
+      "headline": "Itne Andhere Mein Zinda Bacteria!",
+      "subtext": "Scientists ab Mars aur Europa par yahi life dhoond rahe hain",
+      "narration": "Sabse crazy baat? Bina dhoop aur bina oxygen ke bhi is jheel mein ancient microbes zinda mile hain!",
+      "icon": "sparkles",
+      "sfx": "impact",
+      "accent_words": ["crazy", "ancient", "microbes", "zinda"]
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "COMMENT & FOLLOW",
+      "headline": "Aise Aur Facts Roz Chahiye?",
+      "subtext": "Next topic comments mein likho — aur follow karo!",
+      "narration": "Aise hi mind-blowing science aur history facts roz dekhne ke liye abhi follow karo, aur agla topic comments mein batao!",
+      "icon": "bolt",
+      "sfx": "chime",
+      "accent_words": ["science", "history", "follow", "comments"]
+    }
+  ]
+}
