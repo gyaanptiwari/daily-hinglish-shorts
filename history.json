@@ -5,5 +5,12 @@
     "slug": "brain-time-delay-reality",
     "category": "science",
     "script_path": "scripts/2026-12-28_brain-time-delay-reality.json"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Aapka poora body har 7 saal mein badal jaata hai, phir bhi aap wahi kyun ho?",
+    "slug": "body-cell-replacement-mystery",
+    "category": "science",
+    "script_path": "scripts/2026-12-28_body-cell-replacement-mystery.json"
   }
 ]

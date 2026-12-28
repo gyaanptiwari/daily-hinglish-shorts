@@ -1,0 +1,151 @@
+{
+  "title": "Aapka poora body har 7 saal mein badal jaata hai, phir bhi aap wahi kyun ho?",
+  "alt_titles": [
+    "Kya aapka purana body sach mein ab exist nahi karta?",
+    "Every cell in your body replaces itself, except one!"
+  ],
+  "slug": "body-cell-replacement-mystery",
+  "category": "science",
+  "bgm": "wonder",
+  "episode_tag": "DAILY FACT #02",
+  "description": "Kya aapko pata hai ki aapke body ke saare cells har 7 se 10 saal mein completely replace ho jaate hain? Jaaniye is amazing biological mystery ke baare mein! Like karein aur comments mein bataiye aapko kya laga.",
+  "hashtags": [
+    "#shorts",
+    "#viralshorts",
+    "#youtubeshorts",
+    "#hindifacts",
+    "#factsinhindi",
+    "#hinglish",
+    "#sciencefacts",
+    "#amazingfacts",
+    "#mindblowing",
+    "#dailyfacts",
+    "#didyouknow",
+    "#biology",
+    "#humanbody"
+  ],
+  "pinned_comment": "Aapke hisaab se agar cells badal jaate hain, toh memories kahan save rehti hain? Comments mein batao!",
+  "keywords": [
+    "human body cells",
+    "science facts in hindi",
+    "cell replacement",
+    "biology facts",
+    "daily fact"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "BIOLOGY MYSTERY",
+      "headline": "You Are Not Who You Were 7 Years Ago",
+      "subtext": "Every single cell in your body replaces itself",
+      "narration": "Aapki body ka ek ek cell... har 7 se 10 saal mein poori tarah badal chuka hota hai!",
+      "icon": "flask",
+      "sfx": "impact",
+      "accent_words": [
+        "ek cell",
+        "badal chuka"
+      ]
+    },
+    {
+      "id": 2,
+      "template": "big_stat",
+      "eyebrow": "CELL REGENERATION",
+      "headline": "Trillions Of Cells Rebuilding Daily",
+      "subtext": "Old cells die and new ones take their place",
+      "narration": "Har second laakhon naye cells bante hain, aur purane cells mar jaate hain.",
+      "icon": "sparkles",
+      "sfx": "pop",
+      "accent_words": [
+        "laakhon",
+        "naye cells"
+      ],
+      "stat_value": "7-10",
+      "stat_suffix": "YEARS",
+      "stat_label": "COMPLETE BODY RENEWAL"
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "SURPRISE EXCEPTION",
+      "headline": "Some Parts Never Change",
+      "subtext": "Not all cells in your body get replaced",
+      "narration": "Lekin ek aisi cheez hai... jo birth se lekar death tak kabhi nahi badalti.",
+      "icon": "eye",
+      "sfx": "whoosh",
+      "accent_words": [
+        "kabhi nahi",
+        "badalti"
+      ],
+      "left_title": "SKIN & BONES",
+      "left_value": "REPLACED",
+      "right_title": "EYE LENS",
+      "right_value": "NEVER"
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "THE EYE SECRET",
+      "headline": "The Only Unchanging Part",
+      "subtext": "Your eye lens stays with you forever",
+      "narration": "Aapki aankhon ka lens... wahi rehta hai jo aapke paida hone ke time tha.",
+      "icon": "atom",
+      "sfx": "whoosh",
+      "accent_words": [
+        "aankhon ka lens",
+        "wahi rehta hai"
+      ],
+      "badge": "SCIENCE FACT",
+      "bullets": [
+        "Lens formed before birth",
+        "Never generates new cells"
+      ]
+    },
+    {
+      "id": 5,
+      "template": "reveal_twist",
+      "eyebrow": "THE BIG QUESTION",
+      "headline": "Who Are You Really?",
+      "subtext": "If your body changes, why are you still you?",
+      "narration": "Toh sochiye, agar aapka physical body hi naya ho gaya hai, toh aap wahi 'aap' kaise ho?",
+      "icon": "sparkles",
+      "sfx": "impact",
+      "accent_words": [
+        "physical body",
+        "naya ho gaya"
+      ]
+    },
+    {
+      "id": 6,
+      "template": "timeline_year",
+      "eyebrow": "MEMORY MYSTERY",
+      "headline": "The Mind Stays Connected",
+      "subtext": "Consciousness bridges the physical change",
+      "narration": "Yeh sab kuch aapke brain ki memories aur consciousness ki wajah se jude hain.",
+      "icon": "clock",
+      "sfx": "whoosh",
+      "accent_words": [
+        "memories",
+        "consciousness"
+      ],
+      "year": "ALWAYS",
+      "event_label": "MIND OVER MATTER"
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "SUBSCRIBE NOW",
+      "headline": "Mind = Blown?",
+      "subtext": "Hit follow for more mind-bending science facts",
+      "narration": "Dimag hil gaya na? Aise hi amazing facts ke liye channel ko subscribe zaroor karein!",
+      "icon": "rocket",
+      "sfx": "chime",
+      "accent_words": [
+        "Dimag hil gaya",
+        "subscribe"
+      ]
+    }
+  ],
+  "generated_at": "2026-12-28T12:19:04.735858+00:00",
+  "generator": "gemini"
+}
