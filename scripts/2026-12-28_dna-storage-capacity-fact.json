@@ -1,0 +1,147 @@
+{
+  "title": "Aapki body ka sabse powerful password! DNA ki crazy secret capacity",
+  "alt_titles": [
+    "Ek teaspoon DNA mein poori duniya ka data? Mind-blowing fact!",
+    "Soch bhi nahi sakte aapke andar kitna bada data stored hai!"
+  ],
+  "slug": "dna-storage-capacity-fact",
+  "category": "science",
+  "bgm": "cosmos",
+  "episode_tag": "DAILY FACT #03",
+  "description": "Kya aapko pata hai ki aapke DNA mein duniya ka saara data store ho sakta hai? Dekhiye science ka ye mind-blowing fact aur comments mein bataiye apna view!\n\nLike and subscribe for more amazing daily science facts in Hinglish.",
+  "hashtags": [
+    "#shorts",
+    "#viralshorts",
+    "#youtubeshorts",
+    "#hindifacts",
+    "#factsinhindi",
+    "#hinglish",
+    "#sciencefacts",
+    "#amazingfacts",
+    "#mindblowing",
+    "#dailyfacts",
+    "#didyouknow",
+    "#dna",
+    "#biology"
+  ],
+  "pinned_comment": "Aapko kya lagta hai, science aage chalke DNA ko hard drive banayegi? Comments mein batao!",
+  "keywords": [
+    "dna storage capacity",
+    "science facts in hindi",
+    "biology facts",
+    "amazing facts",
+    "human body secrets"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "DNA SECRET",
+      "headline": "Duniya Ka Saara Data Ek Chammach Mein?",
+      "subtext": "Biology ka sabse shandar aur hairan karne wala sach.",
+      "narration": "Kya aapko pata hai... ki aapke body ke andar ek aisi cheez hai, jisme poori duniya ka digital data store ho sakta hai?",
+      "icon": "flask",
+      "sfx": "impact",
+      "accent_words": [
+        "saara data",
+        "duniya"
+      ]
+    },
+    {
+      "id": 2,
+      "template": "big_stat",
+      "eyebrow": "BIOLOGY POWER",
+      "headline": "The Ultimate Storage",
+      "subtext": "Nature ne banaya hai sabse powerful hard drive.",
+      "narration": "Hum baat kar rahe hain aapke DNA ki! Scientific research kehti hai ki sirf ek teaspoon DNA mein...",
+      "icon": "atom",
+      "sfx": "pop",
+      "stat_value": "1",
+      "stat_suffix": "TEASPOON",
+      "stat_label": "DNA CAN HOLD ALL WORLD DATA",
+      "accent_words": [
+        "teaspoon DNA"
+      ]
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "SCALE CHECK",
+      "headline": "Data Comparison",
+      "subtext": "Internet vs Human Biology.",
+      "narration": "Sochiye, internet par jitna bhi data aaj maujood hai... wo sab ka sab sirf kuch gram DNA mein aa sakta hai!",
+      "icon": "globe",
+      "sfx": "whoosh",
+      "left_title": "WORLD INTERNET",
+      "left_value": "Zettabytes",
+      "right_title": "HUMAN DNA",
+      "right_value": "Few Grams",
+      "accent_words": [
+        "kuch gram",
+        "DNA"
+      ]
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "NATURE'S CODE",
+      "headline": "How It Works",
+      "subtext": "Aapka biological code kitna advanced hai.",
+      "narration": "DNA bas ek blueprint nahi hai. Ye nature ki aisi hard drive hai jo bina kisi electricity ke hazaron saal tak safe reh sakti hai.",
+      "icon": "book",
+      "sfx": "whoosh",
+      "badge": "BIO TECH",
+      "bullets": [
+        "Zero electricity required",
+        "Survives thousands of years"
+      ],
+      "accent_words": [
+        "bina kisi electricity",
+        "safe"
+      ]
+    },
+    {
+      "id": 5,
+      "template": "timeline_year",
+      "eyebrow": "FUTURE TECH",
+      "headline": "The Storage Revolution",
+      "subtext": "Scientists are now copying biology.",
+      "narration": "Ab toh scientists bhi real hard drives ki jagah DNA mein movies aur computer files store karne ki technology develop kar rahe hain!",
+      "icon": "rocket",
+      "sfx": "whoosh",
+      "year": "2026",
+      "event_label": "DNA Data Storage Era",
+      "accent_words": []
+    },
+    {
+      "id": 6,
+      "template": "reveal_twist",
+      "eyebrow": "MIND BLOWN",
+      "headline": "You Are A Walking Library",
+      "subtext": "Nature ka sabse bada miracle.",
+      "narration": "Matlab aap koi aam insaan nahi ho... aap khud ek aisi library ho jisme universe ka raaz chhipa hai!",
+      "icon": "eye",
+      "sfx": "impact",
+      "accent_words": [
+        "aam insaan nahi",
+        "library"
+      ]
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "SUBSCRIBE NOW",
+      "headline": "Aise Hi Facts Ke Liye Follow Karein",
+      "subtext": "Daily amazing science content.",
+      "narration": "Video pasand aayi toh like karo, aur aisi hi amazing science stories ke liye channel ko subscribe zaroor karna!",
+      "icon": "sparkles",
+      "sfx": "chime",
+      "accent_words": [
+        "like karo",
+        "subscribe"
+      ]
+    }
+  ],
+  "generated_at": "2026-12-28T15:56:47.149239+00:00",
+  "generator": "gemini"
+}
