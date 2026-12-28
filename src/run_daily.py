@@ -1,11 +1,13 @@
-"""End-to-end daily Hinglish Shorts factory CLI.
+"""End-to-end daily Hinglish Shorts factory CLI with 7-day rotating visual styles.
 
 Pipeline:
   1. Generate fresh scene-wise script via Gemini/OpenAI API (or load --script JSON)
-  2. Synthesize per-scene EdgeTTS voiceover + word timestamps (EdgeTTS or Whisper)
-  3. Trim silence tightly, place cut SFX, mix ducked ambient BGM, normalize to -14 LUFS
-  4. Build self-contained 1080x1920 HyperFrames composition with GSAP animations & karaoke captions
-  5. Run `hyperframes lint` + render final MP4 + export SRT & upload metadata JSON
+  2. Pick visual style (auto-rotates daily across 7 distinct styles unless --style is set)
+  3. Synthesize expressive voiceover (Gemini 3.8 Flash TTS default, EdgeTTS fallback) + Whisper caption sync
+  4. Trim silence, apply studio vocal EQ, mix cut SFX + ducked BGM, normalize to -14 LUFS
+  5. Build & render 1080x1920 @ 30fps MP4 (Playwright parallel renderer for 6 Lemo-Opuscar styles,
+     HyperFrames for neon-glass), keeping final file size < 18 MB for effortless mobile playback
+  6. Export SRT, viral UPLOAD_KIT.txt, meta JSON, and update TRACKER.md / tracker.csv / tracker.json
 """
 
 from __future__ import annotations
@@ -22,17 +24,42 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from build_composition import build_hyperframes_project
+from build_styled_video import ALL_STYLES, CANVAS_STYLES, build_styled_project, pick_next_style
 from generate_audio import build_audio_pipeline
-from generate_script import generate_script, load_json, save_json, validate_script
+from generate_script import HISTORY_PATH, generate_script, load_json, save_json, validate_script
+from tracker import TRACKER_JSON, upsert_entry, write_upload_kit
 
 CONFIG_PATH = ROOT / "config.json"
 OUTPUT_DIR = ROOT / "output"
 PROJECTS_DIR = ROOT / "projects"
+RENDER_MJS = ROOT / "src" / "render_frames.mjs"
 
 
 def run_cmd(cmd: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
     print(f"$ {' '.join(cmd)}")
     return subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=check)
+
+
+def ensure_under_20mb(mp4_path: Path, max_mb: float = 18.0) -> None:
+    """Re-encode only if output exceeds max_mb so chat/mobile playback never fails."""
+    size_mb = mp4_path.stat().st_size / (1024 * 1024)
+    if size_mb <= max_mb:
+        return
+    print(f"Video is {size_mb:.1f} MB (> {max_mb:.0f} MB); optimizing bitrate for mobile playback...")
+    tmp = mp4_path.with_suffix(".opt.mp4")
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4_path),
+            "-c:v", "libx264", "-preset", "medium",
+            "-crf", "25", "-maxrate", "2900k", "-bufsize", "5800k", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+            str(tmp),
+        ],
+        check=True,
+    )
+    tmp.replace(mp4_path)
+    new_mb = mp4_path.stat().st_size / (1024 * 1024)
+    print(f"Optimized size: {new_mb:.2f} MB")
 
 
 def main() -> None:
@@ -42,19 +69,33 @@ def main() -> None:
     src_group.add_argument("--generate", action="store_true", help="Auto-generate a fresh script via Gemini/OpenAI API.")
     parser.add_argument("--topic", help="Optional topic prompt when using --generate.")
     parser.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
+    parser.add_argument(
+        "--style",
+        choices=["rotate"] + ALL_STYLES,
+        help="Visual style slug or 'rotate' to auto-cycle daily (default from config.json).",
+    )
     parser.add_argument("--tts-engine", choices=["gemini", "edgetts"], help="Override TTS engine (default: gemini).")
     parser.add_argument("--voice", help="Override voice (Gemini: Charon/Puck/Orus/Kore/Aoede; EdgeTTS: hi-IN-MadhurNeural).")
     parser.add_argument("--caption-engine", choices=["auto", "edgetts", "whisper"], help="Override word timestamp engine.")
-    parser.add_argument("--quality", choices=["draft", "standard", "high"], help="Override HyperFrames render quality.")
+    parser.add_argument("--quality", choices=["draft", "standard", "high"], help="Override render quality (HyperFrames).")
     parser.add_argument("--fps", type=int, help="Override output FPS (default 30).")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel render workers for Playwright canvas styles.")
     parser.add_argument("--skip-check", action="store_true", help="Skip hyperframes lint/check step.")
     parser.add_argument("--skip-render", action="store_true", help="Build project and audio only, skip MP4 render.")
-    parser.add_argument("--snapshot", action="store_true", help="Capture key-frame PNG snapshots for visual QA.")
+    parser.add_argument("--snapshot", action="store_true", help="Capture key-frame QA snapshots.")
     args = parser.parse_args()
 
     cfg = load_json(CONFIG_PATH, {})
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Resolve visual style (rotate daily unless explicitly pinned)
+    style_choice = args.style or cfg.get("video", {}).get("style", "rotate")
+    if style_choice == "rotate":
+        style_slug = pick_next_style(HISTORY_PATH, TRACKER_JSON)
+    else:
+        style_slug = style_choice
+    print(f"Selected visual style: {style_slug}")
 
     # Step 1: Script
     if args.script:
@@ -70,10 +111,10 @@ def main() -> None:
     date_prefix = dt.date.today().isoformat()
     run_id = f"{date_prefix}_{script['slug']}"
     work_dir = PROJECTS_DIR / run_id
-    hf_dir = work_dir / "composition"
+    comp_dir = work_dir / "composition"
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n=== Building Short: {script['title']} ({len(script['scenes'])} scenes) ===")
+    print(f"\n=== Building Short: {script['title']} ({len(script['scenes'])} scenes, style={style_slug}) ===")
 
     # Step 2 & 3: Audio, TTS, Timestamps, SFX/BGM Mix
     timeline = build_audio_pipeline(
@@ -84,26 +125,33 @@ def main() -> None:
         caption_engine_override=args.caption_engine,
         tts_engine_override=args.tts_engine,
     )
+    timeline["style"] = style_slug
 
-    # Step 4: Build HyperFrames Composition
-    build_hyperframes_project(timeline=timeline, project_dir=hf_dir, cfg=cfg)
-
-    # Optional: Lint / Validate composition
-    if not args.skip_check:
-        print("\nValidating composition with hyperframes lint...")
-        res = run_cmd(["hyperframes", "lint", "."], cwd=hf_dir, check=False)
-        if res.returncode != 0:
-            print("WARN: hyperframes lint reported issues (continuing).", file=sys.stderr)
+    # Step 4: Build Composition (Lemo-Opuscar Canvas/SVG style OR HyperFrames neon-glass)
+    use_canvas = style_slug in CANVAS_STYLES
+    if use_canvas:
+        build_styled_project(timeline=timeline, project_dir=comp_dir, cfg=cfg, style_slug=style_slug)
+    else:
+        build_hyperframes_project(timeline=timeline, project_dir=comp_dir, cfg=cfg)
+        if not args.skip_check:
+            print("\nValidating composition with hyperframes lint...")
+            run_cmd(["hyperframes", "lint", "."], cwd=comp_dir, check=False)
 
     # Optional QA Snapshots
     if args.snapshot:
         snap_dir = OUTPUT_DIR / f"{run_id}_snapshots"
         snap_dir.mkdir(parents=True, exist_ok=True)
-        run_cmd(["hyperframes", "snapshot", ".", "--output", str(snap_dir)], cwd=hf_dir, check=False)
+        if use_canvas:
+            dur = float(timeline["total_duration"])
+            times = [0.0, round(dur * 0.22, 1), round(dur * 0.50, 1), round(dur * 0.78, 1), round(max(0.5, dur - 0.5), 1)]
+            run_cmd(
+                ["node", str(RENDER_MJS), str(comp_dir), "--stills", ",".join(map(str, times)), "--stills-dir", str(snap_dir)],
+                check=False,
+            )
+        else:
+            run_cmd(["hyperframes", "snapshot", ".", "--output", str(snap_dir)], cwd=comp_dir, check=False)
 
     # Copy SRT, Metadata JSON, and Upload Kit to output/
-    from tracker import upsert_entry, write_upload_kit
-
     out_mp4 = OUTPUT_DIR / f"{run_id}.mp4"
     out_srt = OUTPUT_DIR / f"{run_id}.srt"
     out_meta = OUTPUT_DIR / f"{run_id}_meta.json"
@@ -116,6 +164,7 @@ def main() -> None:
         "slug": script["slug"],
         "episode_tag": script.get("episode_tag"),
         "category": script.get("category"),
+        "style": style_slug,
         "description": script.get("description", ""),
         "hashtags": script.get("hashtags", []),
         "pinned_comment": script.get("pinned_comment", ""),
@@ -136,35 +185,45 @@ def main() -> None:
     write_upload_kit(run_id, meta, out_kit)
 
     if args.skip_render:
-        print(f"\nProject prepared (render skipped): {hf_dir}")
+        print(f"\nProject prepared (render skipped): {comp_dir}")
         print(f"Upload Kit: {out_kit}")
         return
 
-    # Step 5: Render MP4 with HyperFrames
+    # Step 5: Render MP4
     fps = args.fps or int(cfg.get("video", {}).get("fps", 30))
+    width = int(cfg.get("video", {}).get("width", 1080))
+    height = int(cfg.get("video", {}).get("height", 1920))
     quality = args.quality or cfg.get("video", {}).get("quality", "standard")
-    print(f"\nRendering {out_mp4.name} ({fps} fps, quality={quality})...")
+    print(f"\nRendering {out_mp4.name} [{style_slug}] ({width}x{height} @ {fps} fps)...")
+
     try:
-        run_cmd(
-            [
-                "hyperframes",
-                "render",
-                "--fps",
-                str(fps),
-                "--quality",
-                quality,
-                "--no-browser-gpu",
-                "--output",
-                str(out_mp4),
-            ],
-            cwd=hf_dir,
-        )
+        if use_canvas:
+            silent_mp4 = work_dir / "video_silent.mp4"
+            run_cmd([
+                "node", str(RENDER_MJS), str(comp_dir),
+                "--fps", str(fps), "--workers", str(args.workers),
+                "--size", f"{width}x{height}", "--out", str(silent_mp4),
+            ])
+            run_cmd([
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(silent_mp4), "-i", str(timeline["master_audio"]),
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                "-shortest", "-movflags", "+faststart", str(out_mp4),
+            ])
+            silent_mp4.unlink(missing_ok=True)
+        else:
+            run_cmd(
+                ["hyperframes", "render", "--fps", str(fps), "--quality", quality, "--no-browser-gpu", "--output", str(out_mp4)],
+                cwd=comp_dir,
+            )
+        ensure_under_20mb(out_mp4, max_mb=18.0)
     except Exception as exc:
         upsert_entry({
             "id": run_id,
             "date": date_prefix,
             "episode": script.get("episode_tag", "DAILY FACT"),
             "status": "FAILED",
+            "style": style_slug,
             "title": script["title"],
             "category": script.get("category", "science"),
             "duration_sec": round(timeline["total_duration"], 2),
@@ -186,6 +245,7 @@ def main() -> None:
         "date": date_prefix,
         "episode": script.get("episode_tag", "DAILY FACT"),
         "status": "READY",
+        "style": style_slug,
         "title": script["title"],
         "category": script.get("category", "science"),
         "duration_sec": round(timeline["total_duration"], 2),
@@ -200,6 +260,7 @@ def main() -> None:
         "error": "",
     })
     print("\n=== DONE ===")
+    print(f"Style:      {style_slug}")
     print(f"Video:      {out_mp4} ({size_mb:.2f} MB, {timeline['total_duration']:.1f}s)")
     print(f"Upload Kit: {out_kit}")
     print(f"Captions:   {out_srt}")

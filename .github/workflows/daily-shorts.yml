@@ -10,6 +10,20 @@ on:
         description: 'Optional custom topic (leave blank for auto-picked viral fact)'
         required: false
         default: ''
+      style:
+        description: 'Visual style (rotate picks a fresh style every day)'
+        type: choice
+        options:
+          - rotate
+          - halftone-dossier
+          - dark-documentary
+          - swiss-motion
+          - vintage-collage
+          - blueprint
+          - whiteboard
+          - neon-glass
+        required: false
+        default: 'rotate'
       voice:
         description: 'Gemini TTS voice (Charon, Puck, Orus, Fenrir, Kore, Aoede)'
         required: false
@@ -35,7 +49,7 @@ permissions:
 jobs:
   generate-short:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -60,8 +74,10 @@ jobs:
           pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
           pip install --no-cache-dir openai-whisper
 
-      - name: Install HyperFrames and headless Chromium
+      - name: Install Playwright (rotating canvas styles) and HyperFrames
         run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium-headless-shell
           npm install -g hyperframes --allow-scripts=esbuild
           hyperframes browser ensure
 
@@ -69,9 +85,10 @@ jobs:
         env:
           GEMINI_RAW_API_KEY: ${{ secrets.GEMINI_RAW_API_KEY }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
+          INPUT_STYLE: ${{ github.event.inputs.style || 'rotate' }}
           INPUT_VOICE: ${{ github.event.inputs.voice }}
         run: |
-          ARGS=(--generate --quality standard)
+          ARGS=(--generate --quality standard --style "$INPUT_STYLE" --workers 4)
           if [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi

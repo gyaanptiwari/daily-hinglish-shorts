@@ -9,7 +9,17 @@
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "quality": "high"
+    "quality": "high",
+    "style": "rotate",
+    "style_rotation": [
+      "halftone-dossier",
+      "dark-documentary",
+      "swiss-motion",
+      "vintage-collage",
+      "blueprint",
+      "whiteboard",
+      "neon-glass"
+    ]
   },
   "tts": {
     "engine": "gemini",

@@ -26,6 +26,7 @@ CSV_FIELDS = [
     "date",
     "episode",
     "status",
+    "style",
     "title",
     "category",
     "duration_sec",
@@ -71,8 +72,8 @@ def save_all(entries: list[dict]) -> None:
         "",
         f"**Total:** {total} · **Ready to Upload:** {ready} · **Uploaded:** {uploaded} · **Failed:** {failed}",
         "",
-        "| Date | Ep | Status | Title | Duration | Size | Voice | Video | Upload Kit |",
-        "| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |",
+        "| Date | Ep | Style | Status | Title | Duration | Size | Voice | Video | Upload Kit |",
+        "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |",
     ]
     for e in entries:
         vid_name = Path(e["video_path"]).name if e.get("video_path") else "—"
@@ -85,8 +86,9 @@ def save_all(entries: list[dict]) -> None:
         safe_title = str(e.get("title", "")).replace("|", "\\|")
         vid_cell = f"`output/{vid_name}`" if vid_name != "—" else "—"
         kit_cell = f"`output/{kit_name}`" if kit_name != "—" else "—"
+        st = e.get("style") or "neon-glass"
         lines.append(
-            f"| {e.get('date', '—')} | {e.get('episode', '—')} | {status} | {safe_title} | {dur} | {sz} | {e.get('voice', '—')} | {vid_cell} | {kit_cell} |"
+            f"| {e.get('date', '—')} | {e.get('episode', '—')} | `{st}` | {status} | {safe_title} | {dur} | {sz} | {e.get('voice', '—')} | {vid_cell} | {kit_cell} |"
         )
     lines.append("")
     lines.append("_Updated automatically by `src/run_daily.py` and `src/tracker.py`._")

@@ -10,6 +10,18 @@ Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **intere
 - **HyperFrames** — kinetic HTML/CSS/GSAP motion graphics, 7 rotating scene templates (`hook_impact`, `timeline_year`, `split_compare`, `big_stat`, `fact_card`, `reveal_twist`, `cta_outro`), animated SVG icons, flash cuts, progress bar, and karaoke captions inside Shorts/Reels safe zones.
 - **Tracker & Upload Kit** — logs every run (`READY` / `FAILED` / `UPLOADED`) into `TRACKER.md`, `tracker.csv`, and `tracker.json`, and generates a copy-paste `output/<run_id>_UPLOAD_KIT.txt`.
 
+## Daily Rotating Visual Styles (`--style rotate`)
+Every day's Short automatically cycles through **7 distinct 1080×1920 visual styles** (never repeating back-to-back), logged in `TRACKER.md`:
+1. **`halftone-dossier`** — Cream archive paper, rotated Ben-Day halftone dots, rubber stamps, diagonal dot wipes
+2. **`dark-documentary`** — Matte black radar sweep, contour rings, cold echoes, warm amber target accent
+3. **`swiss-motion`** — Museum white, 12-column hairline grid, stark black & vermilion editorial blocks
+4. **`vintage-collage`** — Aged parchment, dashed compass rings, muted crimson/olive/brass taped cards
+5. **`blueprint`** — Prussian blue drafting sheet, dual coordinate grid, cyan schematic callouts
+6. **`whiteboard`** — Marker-board dot grid, hand-drawn line-boil boxes, highlighter swipes
+7. **`neon-glass`** — HyperFrames dark atmospheric glassmorphism with glowing medallions
+
+All rendered outputs are automatically kept under **18 MB** (`+faststart`, H.264/AAC) for reliable mobile playback and downloads.
+
 ## Setup (GitHub Actions Daily Automation)
 1. Go to **Settings → Secrets and variables → Actions → New repository secret**.
 2. Add **`GEMINI_RAW_API_KEY`** with your Google AI Studio API key.
