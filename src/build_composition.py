@@ -198,6 +198,7 @@ def render_scene_html(scene: dict, total_scenes: int, handle: str) -> str:
           </div>
         """
     elif tpl == "cta_outro":
+        pill_html = f'<div class="cta-pill anim-pop">{esc(handle)}</div>' if handle else ""
         inner = f"""
           <div class="icon-ring cta-ring anim-pop">
             <div class="ring-outer"></div>
@@ -206,7 +207,7 @@ def render_scene_html(scene: dict, total_scenes: int, handle: str) -> str:
           <div class="eyebrow-pill anim-drop">{eyebrow}</div>
           <h1 class="hero-headline cta-headline anim-slam">{headline}</h1>
           {f'<p class="hero-sub anim-rise">{subtext}</p>' if subtext else ''}
-          <div class="cta-pill anim-pop">FOLLOW {esc(handle)}</div>
+          {pill_html}
         """
     else:  # fact_card
         bullets = scene.get("bullets") or []
@@ -307,7 +308,7 @@ def build_hyperframes_project(timeline: dict, project_dir: Path, cfg: dict) -> P
     total_dur = float(timeline["total_duration"])
     category = timeline.get("category", "science")
     theme = THEMES.get(category, THEMES["science"])
-    handle = cfg.get("channel_handle", "@KissaVigyan")
+    handle = cfg.get("channel_handle", "").strip()
     ep_tag = timeline.get("episode_tag", "DAILY FACT")
     scenes = timeline["scenes"]
     captions = timeline["captions"]
@@ -1015,7 +1016,7 @@ def build_hyperframes_project(timeline: dict, project_dir: Path, cfg: dict) -> P
       <div class="progress-track"><div id="progress-fill"></div></div>
       <div class="meta-row">
         <div class="ep-badge"><span class="ep-dot"></span><span>{esc(ep_tag)}</span></div>
-        <div class="handle-tag">{esc(handle)}</div>
+        {f'<div class="handle-tag">{esc(handle)}</div>' if handle else ''}
       </div>
     </div>
 
@@ -1177,10 +1178,13 @@ def build_hyperframes_project(timeline: dict, project_dir: Path, cfg: dict) -> P
             Math.max(t0 + 0.5, tEnd - 0.16)
           );
         }} else {{
-          tl.to(`${{sel}} .cta-pill`,
-            {{ scale: 1.07, duration: 0.45, repeat: 3, yoyo: true, ease: "sine.inOut" }},
-            t0 + 0.55
-          );
+          const pillEl = sceneEl ? sceneEl.querySelector(".cta-pill") : null;
+          if (pillEl) {{
+            tl.to(pillEl,
+              {{ scale: 1.07, duration: 0.45, repeat: 3, yoyo: true, ease: "sine.inOut" }},
+              t0 + 0.55
+            );
+          }}
         }}
       }});
 

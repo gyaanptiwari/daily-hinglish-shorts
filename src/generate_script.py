@@ -64,13 +64,14 @@ OUTPUT RULES:
 3. Structure: 7 scenes (allowed: 6 to 8 scenes):
    - Scene 1: `hook_impact` (must stop the scroll in the first 3 seconds with a bold curiosity gap!)
    - Middle scenes: mix of `fact_card`, `big_stat`, `timeline_year`, `split_compare`, `reveal_twist` (never repeat the same template twice in a row!).
-   - Final scene: `cta_outro` (short punchy takeaway + follow/comment prompt in Hinglish).
+   - Final scene: `cta_outro` — make it a VERY brief, clean closing visual (4–8 spoken words max, ~1.5–2 seconds): just one crisp final thought/punchline. Do NOT mention any channel name/handle, and do NOT ask viewers to like, follow, subscribe, share, or comment.
 4. Narration (`narration`):
    - Smooth, conversational Romanized Hinglish (avoid Devanagari script so captions stay crisp Roman Hinglish).
    - Keep sentences short, punchy, and conversational — write as if speaking to a friend on camera!
    - Use natural pauses (`...` or commas) before big twists or shocking numbers so the voice sounds genuinely human, never like reading a textbook.
    - Write numbers clearly (e.g., "20 lakh saal", "1911 mein", "minus 17 degree").
-   - Target slightly richer storytelling (145–170 words total) so Shorts hit the 48–58s sweet spot.
+   - Target slightly richer storytelling (145–170 words total) so Shorts hit the 45–56s sweet spot.
+   - NEVER mention any channel name or say "like", "follow", "subscribe", "share", or "comment" anywhere in the narration or on-screen text.
    - Every fact MUST be scientifically or historically accurate. Do NOT exaggerate fake myths.
 5. Visual metadata:
    - `eyebrow`: 2–4 uppercase words (e.g., "ANTARCTICA MYSTERY", "1911 DISCOVERY").
@@ -100,9 +101,9 @@ JSON SCHEMA:
   "category": "science|history|space|mystery",
   "bgm": "wonder|mystery|cosmos",
   "episode_tag": "DAILY FACT #01",
-  "description": "3-line SEO-friendly Hinglish YouTube Shorts / Reels description: hook line, value takeaway, and question CTA for comments.",
+  "description": "2-3 line SEO-friendly Hinglish description: hook line and factual takeaway (do NOT mention any channel name or ask to like/follow/subscribe).",
   "hashtags": ["#shorts", "#viralshorts", "#youtubeshorts", "#hindifacts", "#factsinhindi", "#hinglish", "#sciencefacts", "#amazingfacts", "#mindblowing", "#dailyfacts", "#didyouknow", "#topicSpecific1", "#topicSpecific2"],
-  "pinned_comment": "Short engaging Hinglish question to pin in comments for replies",
+  "pinned_comment": "Short thought-provoking Hinglish question about the topic (no follow/like/subscribe requests)",
   "keywords": ["keyword 1", "keyword 2", "keyword 3", "hindi facts", "science shorts"],
   "scenes": [
     {

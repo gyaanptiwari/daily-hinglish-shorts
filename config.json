@@ -1,6 +1,6 @@
 {
-  "channel_name": "Kissa & Vigyan",
-  "channel_handle": "@KissaVigyan",
+  "channel_name": "",
+  "channel_handle": "",
   "niche": "Interesting facts, science, history & mind-blowing mysteries",
   "language": "Hinglish (Romanized Hindi + natural English terms)",
   "target_duration_sec": [45, 60],
@@ -37,7 +37,7 @@
     "whisper_model": "base",
     "scene_pad_after_sec": 0.14,
     "hook_lead_in_sec": 0.06,
-    "outro_hold_sec": 0.55,
+    "outro_hold_sec": 0.28,
     "bgm_volume": 0.10,
     "sfx_volume": 0.30,
     "target_lufs": -14.0

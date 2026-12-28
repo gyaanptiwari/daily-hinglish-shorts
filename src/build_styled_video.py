@@ -141,7 +141,7 @@ STYLE_PALETTES = {
             "split_compare": "RATIO",
             "fact_card": "DETAIL",
             "reveal_twist": "CORE FACT",
-            "cta_outro": "FOLLOW",
+            "cta_outro": "FILED",
         },
         "shadow_offset": 0,
         "border_w": 5,
@@ -420,8 +420,9 @@ def build_scene_markup(scene: dict, idx: int, total: int, pal: dict, handle: str
           {stamp_html}
         """
     elif tpl == "cta_outro":
+        btn_html = f'<div class="cta-btn" id="cta-btn-{sid}">{esc(handle)}</div>' if handle else ""
         body = f"""
-          <div class="eyebrow-tag">FILE {idx:02d} / {total:02d} · {eyebrow}</div>
+          <div class="eyebrow-tag">{eyebrow}</div>
           <div class="{hl_cls} hl-hero">
             {f'<div class="hl-shadow">{headline}</div>' if shadow_on else ''}
             <div class="hl-main">{headline}</div>
@@ -429,7 +430,7 @@ def build_scene_markup(scene: dict, idx: int, total: int, pal: dict, handle: str
           <div class="style-card cta-card {boil_cls}" id="prop-{sid}">
             <div class="cta-icon">{icon}</div>
             {f'<div class="card-sub cta-sub">{subtext}</div>' if subtext else ''}
-            <div class="cta-btn" id="cta-btn-{sid}">FOLLOW {esc(handle)}</div>
+            {btn_html}
           </div>
           {stamp_html}
         """
@@ -474,7 +475,7 @@ def build_styled_project(timeline: dict, project_dir: Path, cfg: dict, style_slu
 
     scenes = timeline["scenes"]
     total_dur = float(timeline["total_duration"])
-    handle = cfg.get("channel_handle", "@KissaVigyan")
+    handle = cfg.get("channel_handle", "").strip()
     ep_tag = timeline.get("episode_tag", "DAILY FACT")
 
     # Build caption word timing & accent map (splits multi-word phrases cleanly)

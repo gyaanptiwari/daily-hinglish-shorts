@@ -90,13 +90,13 @@
     {
       "id": 7,
       "template": "cta_outro",
-      "eyebrow": "COMMENT & FOLLOW",
-      "headline": "Aise Aur Facts Roz Chahiye?",
-      "subtext": "Next topic comments mein likho — aur follow karo!",
-      "narration": "Aise hi mind-blowing science aur history facts roz dekhne ke liye abhi follow karo, aur agla topic comments mein batao!",
+      "eyebrow": "THE END",
+      "headline": "Nature Is Wild.",
+      "subtext": "Hidden worlds still exist beneath the ice.",
+      "narration": "Kabhi kabhi sabse bada raaz barf ke neeche chhupa hota hai.",
       "icon": "bolt",
       "sfx": "chime",
-      "accent_words": ["science", "history", "follow", "comments"]
+      "accent_words": ["raaz", "barf"]
     }
   ]
 }
