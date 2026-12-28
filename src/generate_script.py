@@ -132,7 +132,13 @@ def save_json(path: Path, data) -> None:
 
 
 def call_gemini(prompt: str, api_key: str, model: str) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    import time
+
+    candidates = [model]
+    for fb in ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite"):
+        if fb not in candidates:
+            candidates.append(fb)
+
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -141,18 +147,39 @@ def call_gemini(prompt: str, api_key: str, model: str) -> str:
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    try:
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except (KeyError, IndexError) as exc:
-        raise RuntimeError(f"Unexpected Gemini response: {json.dumps(data)[:500]}") from exc
+    body_bytes = json.dumps(payload).encode("utf-8")
+
+    last_err: Exception | None = None
+    for m in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+        for attempt, delay in enumerate((0, 3, 8, 15), start=1):
+            if delay:
+                print(f"  RETRY {attempt}/4 on {m} after {delay}s...")
+                time.sleep(delay)
+            req = urllib.request.Request(
+                url,
+                data=body_bytes,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as exc:
+                last_err = exc
+                if exc.code in (429, 500, 502, 503, 504):
+                    print(f"  WARN: {m} returned HTTP {exc.code}; retrying...")
+                    continue
+                if exc.code == 404:
+                    print(f"  WARN: {m} returned HTTP 404; trying fallback model...")
+                    break
+                raise
+            except (KeyError, IndexError) as exc:
+                raise RuntimeError(f"Unexpected Gemini response from {m}: {str(exc)}") from exc
+    if last_err:
+        raise last_err
+    raise RuntimeError("All Gemini script generation attempts failed.")
 
 
 def call_openai(prompt: str, api_key: str, model: str) -> str:
