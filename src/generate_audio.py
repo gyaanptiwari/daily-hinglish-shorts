@@ -441,34 +441,64 @@ def build_audio_pipeline(
             elif tpl == "cta_outro":
                 scene_style = gemini_style + ", friendly, upbeat closing"
 
+            tts_models = [gemini_model]
+            for fb_model in ("gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"):
+                if fb_model not in tts_models:
+                    tts_models.append(fb_model)
+
             ok = False
             last_exc: Exception | None = None
-            for attempt, delay in enumerate([0.0, 1.5, 3.5, 6.0], start=1):
-                if delay > 0:
-                    print(f"  RETRY {attempt}/4 for scene {sid} (Gemini TTS) after {delay:.1f}s...")
-                    time.sleep(delay)
-                try:
-                    synth_scene_gemini_tts(
-                        text=narration,
-                        out_wav=raw_wav,
-                        api_key=gemini_key,
-                        model=gemini_model,
-                        voice=gemini_voice,
-                        style=scene_style,
-                    )
-                    ok = True
+            for tm in tts_models:
+                for attempt, delay in enumerate([0.0, 2.0, 5.0], start=1):
+                    if delay > 0:
+                        print(f"  RETRY {attempt}/3 for scene {sid} ({tm}) after {delay:.1f}s...")
+                        time.sleep(delay)
+                    try:
+                        synth_scene_gemini_tts(
+                            text=narration,
+                            out_wav=raw_wav,
+                            api_key=gemini_key,
+                            model=tm,
+                            voice=gemini_voice,
+                            style=scene_style,
+                        )
+                        if tm != gemini_model:
+                            print(f"  INFO: scene {sid} synthesized via fallback Gemini TTS ({tm})")
+                        ok = True
+                        break
+                    except urllib.error.HTTPError as exc:
+                        last_exc = exc
+                        if exc.code in (429, 404):
+                            print(f"  WARN: {tm} returned HTTP {exc.code}; trying next TTS model...")
+                            break
+                    except Exception as exc:
+                        last_exc = exc
+                if ok:
                     break
-                except Exception as exc:
-                    last_exc = exc
 
             if ok:
                 lead_trim, clip_dur = trim_silence_and_convert(raw_wav, clean_wav)
             else:
                 print(f"  WARN: Gemini TTS failed on scene {sid} ({last_exc}); falling back to EdgeTTS {edge_voice}")
                 raw_mp3 = vo_dir / f"scene_{sid:02d}.mp3"
-                used_edgetts_words = asyncio.run(
-                    synth_scene_edgetts(narration, raw_mp3, edge_voice, rate, pitch, volume)
-                )
+                fb_words = None
+                for e_att, e_del in enumerate([0.0, 1.5, 3.0, 5.5, 8.0], start=1):
+                    if e_del > 0:
+                        print(f"  RETRY {e_att}/5 EdgeTTS fallback scene {sid} after {e_del:.1f}s...")
+                        time.sleep(e_del)
+                    try:
+                        fb_words = asyncio.run(
+                            synth_scene_edgetts(narration, raw_mp3, edge_voice, rate, pitch, volume)
+                        )
+                        break
+                    except Exception:
+                        pass
+                if fb_words is None:
+                    time.sleep(2.0)
+                    fb_words = asyncio.run(
+                        synth_scene_edgetts(narration, raw_mp3, fallback_voice, rate, pitch, volume)
+                    )
+                used_edgetts_words = fb_words
                 lead_trim, clip_dur = trim_silence_and_convert(raw_mp3, clean_wav)
         else:
             raw_mp3 = vo_dir / f"scene_{sid:02d}.mp3"
