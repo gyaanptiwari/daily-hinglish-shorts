@@ -17,7 +17,24 @@ Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **intere
    - Generates the fresh script, voiceover, MP4, `.srt` captions, and `_UPLOAD_KIT.txt`.
    - Uploads them as downloadable **Actions Artifacts** (retained 30 days).
    - Commits updated `history.json`, `TRACKER.md`, `tracker.csv`, `tracker.json`, and `scripts/` back to the repo.
-4. You can also run it on demand from the **Actions → Daily Hinglish Short Generator → Run workflow** button (with optional custom `topic` and `voice`).
+4. You can also run it on demand from the **Actions → Daily Hinglish Short Generator → Run workflow** button (with optional custom `topic`, `voice`, `upload_youtube`, and `youtube_privacy`).
+
+## Auto-Upload to YouTube Shorts (Optional)
+Once these 3 GitHub Actions secrets are added, every daily run automatically publishes to YouTube Shorts, posts the first comment, and logs the live `https://youtube.com/shorts/...` URL in `TRACKER.md`:
+1. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project and enable **YouTube Data API v3**.
+2. Go to **Google Auth platform / OAuth consent screen** → choose **External** → add your YouTube Google account as a **Test user**.
+3. Go to **Credentials → Create Credentials → OAuth client ID → Desktop app**, then copy your **Client ID** and **Client Secret** (or download `client_secret.json`).
+4. Run this once on your own computer (opens browser sign-in):
+   ```bash
+   python3 src/get_youtube_token.py --client-id YOUR_ID --client-secret YOUR_SECRET
+   ```
+   *(If you only want upload permission without auto-posting the first comment, add `--upload-only`.)*
+5. Save the printed values under **GitHub Repo → Settings → Secrets and variables → Actions**:
+   - `YOUTUBE_CLIENT_ID`
+   - `YOUTUBE_CLIENT_SECRET`
+   - `YOUTUBE_REFRESH_TOKEN`
+
+Test safely anytime via **Run workflow** with `youtube_privacy = private` before switching to `public`.
 
 ## Local / Manual Usage
 ```bash
