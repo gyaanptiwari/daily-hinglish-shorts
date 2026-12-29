@@ -155,6 +155,8 @@ def write_upload_kit(run_id: str, meta: dict, kit_path: Path) -> Path:
 
     if meta.get("style_note"):
         lines.extend(["", "STYLE / QUOTA NOTE:", str(meta["style_note"])])
+    if meta.get("qc_summary"):
+        lines.extend(["", "QC SUMMARY:", str(meta["qc_summary"])])
 
     lines.extend([
         "",

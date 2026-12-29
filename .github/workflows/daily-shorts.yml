@@ -138,6 +138,7 @@ jobs:
             output/*.srt
             output/*_UPLOAD_KIT.txt
             output/*_meta.json
+            output/*_qc.json
             TRACKER.md
             tracker.csv
           retention-days: 30

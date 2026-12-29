@@ -1068,14 +1068,16 @@ window.render = function(t) {{
     }}
   }}
 
-  // CTA button pulse
+  // Calm closing visual settle (no frantic bouncing)
   const ctaBtn = document.getElementById('cta-btn-' + sc.id);
   if (ctaBtn) {{
-    ctaBtn.style.transform = `scale(${{(1 + 0.055 * Math.abs(Math.sin(st * 4.0))).toFixed(3)}})`;
+    ctaBtn.style.transform = `scale(${{(1 + 0.02 * easeOut(seg(st, 0.1, 0.5))).toFixed(3)}})`;
   }}
 
-  // Rubber stamp slam + camera shake + capped white flash
+  // Rubber stamp slam + FX scarcity (camera shake & flash strictly on hook + first reveal_twist, <=2 per film)
   let shake = 0, flash = 0;
+  const firstTwistIdx = SCENES.findIndex(s => s.tpl === 'reveal_twist');
+  const isPeakBeat = (si === 0) || (si === firstTwistIdx);
   const stEl = document.getElementById('st-' + sc.id);
   if (stEl && PAL.stamps) {{
     const hitT = sc.start + Math.min(1.6, Math.max(0.7, (sc.end - sc.start) * 0.38));
@@ -1085,16 +1087,21 @@ window.render = function(t) {{
       const dt = t - hitT;
       let scVal = 1;
       if (dt < 0.09) scVal = 2.5 - 1.5 * easeIn(dt / 0.09);
-      else if (dt < 0.34) scVal = 1 + 0.13 * Math.exp(-9 * (dt - 0.09)) * Math.sin(36 * (dt - 0.09));
+      else if (dt < 0.34) scVal = 1 + 0.11 * Math.exp(-9 * (dt - 0.09)) * Math.sin(34 * (dt - 0.09));
       stEl.style.opacity = '0.94';
       stEl.style.transform = `scale(${{scVal.toFixed(3)}}) rotate(${{si % 2 === 0 ? -8 : 8}}deg)`;
       const idt = dt - 0.08;
-      if (idt >= 0 && idt < 0.25) shake = 14 * Math.pow(1 - idt / 0.25, 2);
-      if (idt >= 0 && idt < 0.12) flash = 0.36 * (1 - idt / 0.12);
+      if (isPeakBeat) {{
+        if (idt >= 0 && idt < 0.24) shake = 12 * Math.pow(1 - idt / 0.24, 2);
+        if (idt >= 0 && idt < 0.12) flash = 0.28 * (1 - idt / 0.12);
+      }}
     }}
   }}
 
-  const camPush = 1 + 0.025 * clamp(st / Math.max(0.5, sc.end - sc.start));
+  // Smooth push with ~1.0s settle hold before each cut (anything2explainer settle rule)
+  const scLen = Math.max(0.5, sc.end - sc.start);
+  const activeSpan = Math.max(0.5, scLen - 1.0);
+  const camPush = 1 + 0.032 * easeOut(clamp(st / activeSpan));
   const srng = mulberry(Math.floor(t * 60) + 19);
   const sx = shake > 0 ? (srng()*2-1)*shake : 0;
   const sy = shake > 0 ? (srng()*2-1)*shake : 0;

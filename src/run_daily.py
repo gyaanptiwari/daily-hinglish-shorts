@@ -35,6 +35,7 @@ from build_mythic_reel import (
 from build_styled_video import ALL_STYLES, CANVAS_STYLES, build_styled_project, pick_next_style
 from generate_audio import build_audio_pipeline
 from generate_script import HISTORY_PATH, generate_script, load_json, save_json, validate_script
+from qc_check import format_qc_summary, run_qc
 from tracker import TRACKER_JSON, upsert_entry, write_upload_kit
 
 CONFIG_PATH = ROOT / "config.json"
@@ -304,6 +305,20 @@ def main() -> None:
         raise
 
     size_mb = out_mp4.stat().st_size / (1024 * 1024)
+
+    # Step 6: Automated QC gate (anything2explainer-inspired rules)
+    out_qc = OUTPUT_DIR / f"{run_id}_qc.json"
+    qc_report = run_qc(video_path=out_mp4, script=script, timeline=timeline, out_json=out_qc)
+    qc_summary = format_qc_summary(qc_report)
+    meta["qc_overall"] = qc_report["overall"]
+    meta["qc_summary"] = qc_summary
+    meta["qc_path"] = str(out_qc)
+    save_json(out_meta, meta)
+    write_upload_kit(run_id, meta, out_kit)
+    print(f"\n=== QC CHECK: {qc_summary} ===")
+    for item in qc_report["checks"]:
+        print(f"  [{item['status']:4s}] {item['rule']:18s} — {item['detail']}")
+
     upsert_entry({
         "id": run_id,
         "date": date_prefix,
@@ -326,6 +341,7 @@ def main() -> None:
     print("\n=== DONE ===")
     print(f"Style:      {style_slug}")
     print(f"Video:      {out_mp4} ({size_mb:.2f} MB, {timeline['total_duration']:.1f}s)")
+    print(f"QC Report:  {out_qc} [{qc_report['overall']}]")
     print(f"Upload Kit: {out_kit}")
     print(f"Captions:   {out_srt}")
     print(f"Metadata:   {out_meta}")

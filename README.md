@@ -30,6 +30,13 @@ All rendered outputs are encoded at **full master quality** (`CRF 17` / `high`, 
   2. Supply pre-staged `4:3` images locally with `--style mythic-cinema-reel --plates-dir path/to/plates/`.
   3. Whenever image quota is unavailable, the pipeline **logs the quota note** inside `_UPLOAD_KIT.txt` / `_meta.json` and **falls back cleanly to `dark-documentary`** so daily scheduled runs never fail.
 
+### Automated QC Gate (`src/qc_check.py`)
+Every daily render automatically runs quality rules adapted from `anything2explainer` (writing `output/<run_id>_qc.json` and adding **`QC SUMMARY:`** to `_UPLOAD_KIT.txt`):
+- **Brand-free / Zero-CTA check:** flags any leftover channel name or like/follow/subscribe/comment/share phrasing.
+- **FX scarcity:** camera shake & white flash capped strictly to the **hook** and **first climax (`reveal_twist`)** beat (`≤ 2` heavy bursts per film); warns on excessive `impact` SFX.
+- **Settle hold & motion rhythm:** `camPush` eases into a **`~1.0s` steady settle hold** before every cut, and QC checks that no dead-static span exceeds **`3.0s`** (`2 fps` frame diff check).
+- **Hero contrast, blank frames & Shorts safe zone:** verifies strong hero contrast (`y: 18%–68%`), zero accidental black frames, bottom UI clearance (`y: 86%–100%`), and audio mastering (**`-14 ± 2 LUFS`**, true peak **`≤ -0.5 dBFS`**).
+
 ## Setup (GitHub Actions Daily Automation)
 1. Go to **Settings → Secrets and variables → Actions → New repository secret**.
 2. Add **`GEMINI_RAW_API_KEY`** with your Google AI Studio API key.
