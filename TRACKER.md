@@ -1,9 +1,10 @@
 # Daily Hinglish Shorts — Generation Tracker
 
-**Total:** 4 · **Ready to Upload:** 4 · **Uploaded:** 0 · **Failed:** 0
+**Total:** 5 · **Ready to Upload:** 5 · **Uploaded:** 0 · **Failed:** 0
 
 | Date | Ep | Style | Status | Title | Duration | Size | Voice | Video | Upload Kit |
 | --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| 2026-12-29 | DAILY FACT #04 | `dark-documentary` | READY | Aapka dil din mein 1 lakh baar kyun dhadakta hai? | 44.7s | 15.7 MB | gemini-3.8-flash-tts:Charon | `output/2026-12-29_heartbeat-lifetime-quota.mp4` | `output/2026-12-29_heartbeat-lifetime-quota_UPLOAD_KIT.txt` |
 | 2026-12-28 | DAILY FACT #03 | `halftone-dossier` | READY | Aapki body ka sabse powerful password! DNA ki crazy secret capacity | 45.5s | 12.2 MB | gemini-3.8-flash-tts:Charon | `output/2026-12-28_dna-storage-capacity-fact.mp4` | `output/2026-12-28_dna-storage-capacity-fact_UPLOAD_KIT.txt` |
 | 2026-12-28 | DAILY FACT #02 | `neon-glass` | READY | Aapka poora body har 7 saal mein badal jaata hai, phir bhi aap wahi kyun ho? | 32.5s | 12.3 MB | gemini-3.8-flash-tts:Charon | `output/2026-12-28_body-cell-replacement-mystery.mp4` | `output/2026-12-28_body-cell-replacement-mystery_UPLOAD_KIT.txt` |
 | 2026-12-28 | DAILY FACT #01 | `neon-glass` | READY | Aapka Brain Hamesha PAST Mein Jeeta Hai! (0.5 Sec Delay) #shorts | 37.8s | 12.9 MB | gemini-3.8-flash-tts:Charon | `output/2026-12-28_brain-time-delay-reality.mp4` | `output/2026-12-28_brain-time-delay-reality_UPLOAD_KIT.txt` |

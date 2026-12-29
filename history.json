@@ -19,5 +19,12 @@
     "slug": "dna-storage-capacity-fact",
     "category": "science",
     "script_path": "scripts/2026-12-28_dna-storage-capacity-fact.json"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "Aapka dil din mein 1 lakh baar kyun dhadakta hai?",
+    "slug": "heartbeat-lifetime-quota",
+    "category": "science",
+    "script_path": "scripts/2026-12-29_heartbeat-lifetime-quota.json"
   }
 ]

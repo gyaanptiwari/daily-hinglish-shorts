@@ -1,0 +1,151 @@
+{
+  "title": "Aapka dil din mein 1 lakh baar kyun dhadakta hai?",
+  "alt_titles": [
+    "Ek lifetime mein har dil ko sirf ek fixed quota milta hai!",
+    "Kya dil ki dhadkanein pehle se fix hoti hain?"
+  ],
+  "slug": "heartbeat-lifetime-quota",
+  "category": "science",
+  "bgm": "mystery",
+  "episode_tag": "DAILY FACT #04",
+  "description": "Kya aapko pata hai ki lagbhag har mammal ke dil ko poori life mein sirf 2 Arab baar dhadakne ka quota milta hai? Chote se chote chuhe se lekar bada whale tak, nature ka yeh crazy mathematical secret jaan kar aapke hosh udd jayenge.",
+  "hashtags": [
+    "#shorts",
+    "#viralshorts",
+    "#youtubeshorts",
+    "#hindifacts",
+    "#factsinhindi",
+    "#hinglish",
+    "#sciencefacts",
+    "#amazingfacts",
+    "#mindblowing",
+    "#dailyfacts",
+    "#didyouknow",
+    "#biology",
+    "#heartbeat"
+  ],
+  "pinned_comment": "Aapke hisaab se kya dil ki speed control ki ja sakti hai?",
+  "keywords": [
+    "heartbeat secret",
+    "biology facts",
+    "heart rate mystery",
+    "hindi facts",
+    "science shorts"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "BIOLOGY MYSTERY",
+      "headline": "Aapke Dil Ki Dhadkan Fix Hai!",
+      "subtext": "Kya poori life ka quota pehle se tay hai?",
+      "narration": "Kya aapko pata hai ki aapke poore jeevan mein... aapke dil ki dhadkanon ka ek secret quota pehle se fix hai?",
+      "icon": "heart",
+      "sfx": "impact",
+      "accent_words": [
+        "secret quota",
+        "fix hai"
+      ]
+    },
+    {
+      "id": 2,
+      "template": "big_stat",
+      "eyebrow": "THE LIFETIME NUMBER",
+      "headline": "Do Arab Heartbeats",
+      "subtext": "Lagbhag har mammal ke liye yeh limit same hai.",
+      "narration": "Chahe ek chota sa chuha ho ya fir ek vishal blue whale... lagbhag har mammal ko apni poori zindagi mein sirf do arab baar dhadakne ka mauka milta hai.",
+      "icon": "clock",
+      "sfx": "pop",
+      "stat_value": "2",
+      "stat_suffix": "ARAB",
+      "stat_label": "TOTAL HEARTBEATS",
+      "accent_words": [
+        "do arab",
+        "dhadakne"
+      ]
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "SPEED PARADOX",
+      "headline": "Fast vs Slow Life",
+      "subtext": "Chote animals ka dil fast kyun chalta hai?",
+      "narration": "Isi wajah se chote janwaro ka dil hazaro baar tezi se dhadakta hai kyunki unki life choti hoti hai.",
+      "icon": "compass",
+      "sfx": "whoosh",
+      "left_title": "CHOTA CHUHA",
+      "left_value": "600 BPM",
+      "right_title": "BADA HAATHI",
+      "right_value": "30 BPM",
+      "accent_words": [
+        "tezi se dhadakta",
+        "choti hoti hai"
+      ]
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "NATURE MATH",
+      "headline": "The Energy Rule",
+      "subtext": "Metabolism aur heartbeat ka anokha connection.",
+      "narration": "Chote jeev zyada energy consume karte hain, isliye unka dil super fast pump karta hai taaki balance bana rahe.",
+      "icon": "flask",
+      "sfx": "whoosh",
+      "badge": "SCIENCE TRUTH",
+      "bullets": [
+        "High metabolism rate",
+        "Fast energy burn"
+      ],
+      "accent_words": [
+        "super fast",
+        "balance"
+      ]
+    },
+    {
+      "id": 5,
+      "template": "timeline_year",
+      "eyebrow": "BIOLOGICAL CLOCK",
+      "headline": "The Heartbeat Limit",
+      "subtext": "Nature ki ek aisi ghadi jo kabhi rukti nahi.",
+      "narration": "Jab aapka woh do arab ka quota khatam hone lagta hai... toh body ke organ dheere dheere kaam karna band kar dete hain.",
+      "icon": "atom",
+      "sfx": "whoosh",
+      "year": "END",
+      "event_label": "QUOTA FINISHED",
+      "accent_words": [
+        "quota khatam",
+        "band kar dete"
+      ]
+    },
+    {
+      "id": 6,
+      "template": "reveal_twist",
+      "eyebrow": "HUMAN ADVANTAGE",
+      "headline": "We Beat The Odds",
+      "subtext": "Medical science ki wajah se hum extra time paate hain.",
+      "narration": "Lekin insaan ekmatra aisi prajati hain... jo apni healthy lifestyle aur medicine ki wajah se is quota ko stretch kar sakte hain!",
+      "icon": "sparkles",
+      "sfx": "impact",
+      "accent_words": [
+        "healthy lifestyle",
+        "stretch"
+      ]
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "FINAL THOUGHT",
+      "headline": "Protect Your Heart",
+      "subtext": "Apni dhadkanon ko sambhal kar rakhiye.",
+      "narration": "Apni har ek dhadkan ki keemat samjhiye.",
+      "icon": "eye",
+      "sfx": "chime",
+      "accent_words": [
+        "dhadkan",
+        "keemat"
+      ]
+    }
+  ],
+  "generated_at": "2026-12-29T05:06:03.211501+00:00",
+  "generator": "gemini"
+}
