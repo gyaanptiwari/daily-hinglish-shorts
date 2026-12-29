@@ -51,6 +51,56 @@ def build_multipart(fields: dict[str, str], files: dict[str, tuple[str, bytes, s
     return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
 
 
+def tg_post_file_curl(
+    token: str,
+    method: str,
+    fields: dict[str, str],
+    file_field: str,
+    file_path: Path,
+    filename: str,
+    content_type: str,
+) -> dict:
+    """Stream multipart file upload via curl (avoids Python ssl.sendall timeouts on >20 MB videos)."""
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    tmp_files: list[Path] = []
+    cmd = [
+        "curl", "-sS", "--http1.1", "--connect-timeout", "30", "--max-time", "300",
+        "-K", "-",
+    ]
+    # Build clean stdin config containing ONLY the URL (hiding the bot token from argv)
+    stdin_cfg = f'url = "{url}"\n'
+    for k, v in fields.items():
+        val = str(v)
+        if "\n" in val or "\r" in val:
+            fd, tname = tempfile.mkstemp(prefix="tg_field_", suffix=".txt")
+            os.close(fd)
+            tp = Path(tname)
+            tp.write_text(val, encoding="utf-8")
+            tmp_files.append(tp)
+            cmd.extend(["-F", f"{k}=<{tp}"])
+        else:
+            cmd.extend(["--form-string", f"{k}={val}"])
+    # Sanitize filename to avoid semicolons/quotes breaking -F syntax
+    safe_name = filename.replace('"', "_").replace(";", "_")
+    cmd.extend(["-F", f'{file_field}=@{file_path};filename={safe_name};type={content_type}'])
+
+    try:
+        res = subprocess.run(cmd, input=stdin_cfg, capture_output=True, text=True, timeout=330)
+    finally:
+        for tp in tmp_files:
+            tp.unlink(missing_ok=True)
+
+    if res.returncode != 0:
+        raise RuntimeError(f"Telegram {method} curl failed ({res.returncode}): {res.stderr.strip()[:400]}")
+    try:
+        data = json.loads(res.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Telegram {method} invalid JSON: {res.stdout[:300]}") from exc
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram {method} error: {data}")
+    return data
+
+
 def tg_post_multipart(token: str, method: str, fields: dict[str, str], files: dict[str, tuple[str, bytes, str]] | None = None) -> dict:
     url = f"https://api.telegram.org/bot{token}/{method}"
     body, content_type = build_multipart(fields, files or {})
@@ -218,8 +268,8 @@ def main() -> None:
 
     send_path, is_temp = prepare_video_for_telegram(video_path, duration_sec)
     try:
-        print(f"Sending video to Telegram ({send_path.stat().st_size / (1024 * 1024):.2f} MB)...")
-        tg_post_multipart(
+        print(f"Sending video to Telegram ({send_path.stat().st_size / (1024 * 1024):.2f} MB) via streaming curl...")
+        tg_post_file_curl(
             token,
             "sendVideo",
             fields={
@@ -230,9 +280,10 @@ def main() -> None:
                 "height": "1920",
                 "duration": str(int(round(duration_sec))),
             },
-            files={
-                "video": (video_path.name, send_path.read_bytes(), "video/mp4"),
-            },
+            file_field="video",
+            file_path=send_path,
+            filename=video_path.name,
+            content_type="video/mp4",
         )
     finally:
         if is_temp:
@@ -241,11 +292,14 @@ def main() -> None:
     if kit_path.is_file():
         print(f"Sending Upload Kit notepad ({kit_path.name})...")
         mime = mimetypes.guess_type(kit_path.name)[0] or "text/plain"
-        tg_post_multipart(
+        tg_post_file_curl(
             token,
             "sendDocument",
             fields={"chat_id": chat_id, "caption": f"Upload Kit — {run_id}"},
-            files={"document": (kit_path.name, kit_path.read_bytes(), mime)},
+            file_field="document",
+            file_path=kit_path,
+            filename=kit_path.name,
+            content_type=mime,
         )
 
     print("Sending copy-paste title/description/hashtags message...")
