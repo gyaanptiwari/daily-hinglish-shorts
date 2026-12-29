@@ -166,10 +166,11 @@ def main() -> None:
             print(f"ERROR: Video file not found: {video_path}", file=sys.stderr)
             sys.exit(1)
 
-    kit_path = Path(meta.get("upload_kit_path", ""))
-    if not kit_path.exists():
+    kit_raw = str(meta.get("upload_kit_path", "")).strip()
+    kit_path = Path(kit_raw) if kit_raw else (OUTPUT_DIR / f"{run_id}_UPLOAD_KIT.txt")
+    if not kit_path.is_file():
         cand_kit = OUTPUT_DIR / f"{run_id}_UPLOAD_KIT.txt"
-        if cand_kit.exists():
+        if cand_kit.is_file():
             kit_path = cand_kit
 
     duration_sec = float(meta.get("duration_sec", 0) or 0)
@@ -202,7 +203,7 @@ def main() -> None:
         size_mb = video_path.stat().st_size / (1024 * 1024)
         print(f"DRY RUN — Run ID: {run_id}")
         print(f"Video:    {video_path} ({size_mb:.2f} MB, >49MB temp copy? {video_path.stat().st_size > TG_MAX_BYTES})")
-        print(f"Notepad:  {kit_path if kit_path.exists() else 'MISSING'}")
+        print(f"Notepad:  {kit_path if kit_path.is_file() else 'MISSING'}")
         print("--- Video Caption ---")
         print(video_caption)
         print("--- Copy-Paste Summary Message ---")
@@ -237,7 +238,7 @@ def main() -> None:
         if is_temp:
             send_path.unlink(missing_ok=True)
 
-    if kit_path.exists():
+    if kit_path.is_file():
         print(f"Sending Upload Kit notepad ({kit_path.name})...")
         mime = mimetypes.guess_type(kit_path.name)[0] or "text/plain"
         tg_post_multipart(
