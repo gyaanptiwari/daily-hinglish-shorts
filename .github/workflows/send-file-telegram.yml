@@ -34,10 +34,11 @@ jobs:
           python-version: "3.12"
 
       - name: Send full-quality MP4 + Upload Kit to Telegram
+        working-directory: payload/delivery
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python3 repo/src/send_telegram.py \
-            --meta "payload/delivery/${{ inputs.run_id }}_meta.json" \
-            --video "payload/delivery/${{ inputs.run_id }}.mp4"
+          python3 "$GITHUB_WORKSPACE/repo/src/send_telegram.py" \
+            --meta "${{ inputs.run_id }}_meta.json" \
+            --video "${{ inputs.run_id }}.mp4"
