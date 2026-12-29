@@ -1,6 +1,6 @@
 # Daily Hinglish Shorts Factory
 
-Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **interesting facts, science, history & mysteries** in **Hinglish**, scheduled daily via **GitHub Actions** at **9:00 AM IST**.
+Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **interesting facts, science, history & mysteries** in **Hinglish**, scheduled daily via **GitHub Actions** at **4:00 AM IST**.
 
 ## Stack
 - **Gemini `gemini-3.5-flash-lite`** — writes a fresh daily 6–8 scene Hinglish script with topic deduplication (`history.json`), viral titles, A/B titles, SEO description, 12–15 hashtags, pinned comment, and keywords.
@@ -40,7 +40,7 @@ Every daily render automatically runs quality rules adapted from `anything2expla
 ## Setup (GitHub Actions Daily Automation)
 1. Go to **Settings → Secrets and variables → Actions → New repository secret**.
 2. Add **`GEMINI_RAW_API_KEY`** with your Google AI Studio API key.
-3. The workflow in `.github/workflows/daily-shorts.yml` runs automatically every day at **9:00 AM IST (`03:30 UTC`)**:
+3. The workflow in `.github/workflows/daily-shorts.yml` runs automatically every day at **4:00 AM IST (`22:30 UTC`)**:
    - Generates the fresh script, voiceover, MP4, `.srt` captions, and `_UPLOAD_KIT.txt`.
    - Uploads them as downloadable **Actions Artifacts** (retained 30 days).
    - Commits updated `history.json`, `TRACKER.md`, `tracker.csv`, `tracker.json`, and `scripts/` back to the repo.
@@ -94,7 +94,7 @@ python3 src/tracker.py mark-uploaded brain-time-delay --url "https://youtube.com
 ## Repo Structure
 ```
 daily-hinglish-shorts/
-├── .github/workflows/daily-shorts.yml   # Daily 9:00 AM IST cloud schedule
+├── .github/workflows/daily-shorts.yml   # Daily 4:00 AM IST cloud schedule
 ├── config.json                          # Voice, TTS style, FPS, quality, BGM/SFX levels
 ├── history.json                         # Topic deduplication history
 ├── TRACKER.md / tracker.csv / .json     # Generation & upload status tracker
