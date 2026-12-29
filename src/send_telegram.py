@@ -266,9 +266,12 @@ def main() -> None:
         print("ERROR: Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID env vars.", file=sys.stderr)
         sys.exit(1)
 
+    vid_w = str(int(meta.get("width", 1080) or 1080))
+    vid_h = str(int(meta.get("height", 1920) or 1920))
+
     send_path, is_temp = prepare_video_for_telegram(video_path, duration_sec)
     try:
-        print(f"Sending video to Telegram ({send_path.stat().st_size / (1024 * 1024):.2f} MB) via streaming curl...")
+        print(f"Sending video to Telegram ({send_path.stat().st_size / (1024 * 1024):.2f} MB, {vid_w}x{vid_h}) via streaming curl...")
         tg_post_file_curl(
             token,
             "sendVideo",
@@ -276,8 +279,8 @@ def main() -> None:
                 "chat_id": chat_id,
                 "caption": video_caption,
                 "supports_streaming": "true",
-                "width": "1080",
-                "height": "1920",
+                "width": vid_w,
+                "height": vid_h,
                 "duration": str(int(round(duration_sec))),
             },
             file_field="video",
