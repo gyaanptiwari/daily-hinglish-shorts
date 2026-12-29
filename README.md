@@ -20,7 +20,7 @@ Every day's Short automatically cycles through **7 distinct 1080×1920 visual st
 6. **`whiteboard`** — Marker-board dot grid, hand-drawn line-boil boxes, highlighter swipes
 7. **`neon-glass`** — HyperFrames dark atmospheric glassmorphism with glowing medallions
 
-All rendered outputs are automatically kept under **18 MB** (`+faststart`, H.264/AAC) for reliable mobile playback and downloads.
+All rendered outputs are encoded at **full master quality** (`CRF 17` / `high`, `192 kbps` AAC, `+faststart`, no bitrate cap) for sharp uploads to YouTube Shorts, Instagram Reels, and Facebook Reels. Pass `--max-mb 18` only if you want a smaller preview file.
 
 ## Setup (GitHub Actions Daily Automation)
 1. Go to **Settings → Secrets and variables → Actions → New repository secret**.

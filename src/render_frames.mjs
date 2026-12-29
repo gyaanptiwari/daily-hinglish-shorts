@@ -141,8 +141,8 @@ try {
             [
               '-y', '-loglevel', 'error',
               '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-              '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
-              '-maxrate', '3400k', '-bufsize', '6800k', '-pix_fmt', 'yuv420p',
+              '-c:v', 'libx264', '-preset', 'medium', '-crf', '17',
+              '-pix_fmt', 'yuv420p',
               segFile,
             ],
             { cwd: segDir, stdio: ['pipe', 'inherit', 'inherit'] },
@@ -150,7 +150,7 @@ try {
           const done = new Promise((res) => ff.on('close', res));
           for (let f = a; f < b; f++) {
             await page.evaluate((sec) => window.render(sec), f / FPS);
-            const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+            const buf = await page.screenshot({ type: 'jpeg', quality: 96 });
             if (!ff.stdin.write(buf)) {
               await Promise.race([new Promise((res) => ff.stdin.once('drain', res)), done]);
             }

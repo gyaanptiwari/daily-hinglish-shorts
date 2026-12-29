@@ -6,7 +6,7 @@ Pipeline:
   3. Synthesize expressive voiceover (Gemini 3.8 Flash TTS default, EdgeTTS fallback) + Whisper caption sync
   4. Trim silence, apply studio vocal EQ, mix cut SFX + ducked BGM, normalize to -14 LUFS
   5. Build & render 1080x1920 @ 30fps MP4 (Playwright parallel renderer for 6 Lemo-Opuscar styles,
-     HyperFrames for neon-glass), keeping final file size < 18 MB for effortless mobile playback
+     HyperFrames for neon-glass) at full crisp master quality (optional --max-mb cap if ever needed)
   6. Export SRT, viral UPLOAD_KIT.txt, meta JSON, and update TRACKER.md / tracker.csv / tracker.json
 """
 
@@ -80,6 +80,7 @@ def main() -> None:
     parser.add_argument("--quality", choices=["draft", "standard", "high"], help="Override render quality (HyperFrames).")
     parser.add_argument("--fps", type=int, help="Override output FPS (default 30).")
     parser.add_argument("--workers", type=int, default=4, help="Parallel render workers for Playwright canvas styles.")
+    parser.add_argument("--max-mb", type=float, default=None, help="Optional size cap (MB) to re-encode below; unset keeps full quality.")
     parser.add_argument("--skip-check", action="store_true", help="Skip hyperframes lint/check step.")
     parser.add_argument("--skip-render", action="store_true", help="Build project and audio only, skip MP4 render.")
     parser.add_argument("--snapshot", action="store_true", help="Capture key-frame QA snapshots.")
@@ -193,8 +194,8 @@ def main() -> None:
     fps = args.fps or int(cfg.get("video", {}).get("fps", 30))
     width = int(cfg.get("video", {}).get("width", 1080))
     height = int(cfg.get("video", {}).get("height", 1920))
-    quality = args.quality or cfg.get("video", {}).get("quality", "standard")
-    print(f"\nRendering {out_mp4.name} [{style_slug}] ({width}x{height} @ {fps} fps)...")
+    quality = args.quality or cfg.get("video", {}).get("quality", "high")
+    print(f"\nRendering {out_mp4.name} [{style_slug}] ({width}x{height} @ {fps} fps, quality={quality})...")
 
     try:
         if use_canvas:
@@ -207,7 +208,7 @@ def main() -> None:
             run_cmd([
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", str(silent_mp4), "-i", str(timeline["master_audio"]),
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart", str(out_mp4),
             ])
             silent_mp4.unlink(missing_ok=True)
@@ -216,7 +217,8 @@ def main() -> None:
                 ["hyperframes", "render", "--fps", str(fps), "--quality", quality, "--no-browser-gpu", "--output", str(out_mp4)],
                 cwd=comp_dir,
             )
-        ensure_under_20mb(out_mp4, max_mb=18.0)
+        if args.max_mb is not None:
+            ensure_under_20mb(out_mp4, max_mb=args.max_mb)
     except Exception as exc:
         upsert_entry({
             "id": run_id,

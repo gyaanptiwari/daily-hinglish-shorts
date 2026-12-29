@@ -88,7 +88,7 @@ jobs:
           INPUT_STYLE: ${{ github.event.inputs.style || 'rotate' }}
           INPUT_VOICE: ${{ github.event.inputs.voice }}
         run: |
-          ARGS=(--generate --quality standard --style "$INPUT_STYLE" --workers 4)
+          ARGS=(--generate --quality high --style "$INPUT_STYLE" --workers 4)
           if [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi
