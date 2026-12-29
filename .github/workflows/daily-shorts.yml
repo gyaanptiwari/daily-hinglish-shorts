@@ -22,6 +22,7 @@ on:
           - blueprint
           - whiteboard
           - neon-glass
+          - mythic-cinema-reel
         required: false
         default: 'rotate'
       voice:

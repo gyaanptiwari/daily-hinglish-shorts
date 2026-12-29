@@ -22,6 +22,14 @@ Every day's Short automatically cycles through **7 distinct 1080×1920 visual st
 
 All rendered outputs are encoded at **full master quality** (`CRF 17` / `high`, `192 kbps` AAC, `+faststart`, no bitrate cap) for sharp uploads to YouTube Shorts, Instagram Reels, and Facebook Reels. Pass `--max-mb 18` only if you want a smaller preview file.
 
+### Special Conditional Style: `mythic-cinema-reel` (`24 fps` Letterboxed Cinema)
+- **Layout:** `#090A19` midnight letterbox bars, persistent cream (`#F5F0E4`) + gold (`#EEC649`) italic hook title, edge-to-edge **`4:3` (`1080×813`) animated window**, minimalist single-line subtitles, burnt-orange/cream **`● SOURCE`** citation pill, mist/embers/shake/shockwave overlays, blurred chapter card, and a clean brand-free closing fade.
+- **Smart suitability gate (`mythic_auto_prefer: true`):** During `--style rotate`, the pipeline automatically picks `mythic-cinema-reel` **only when the script genuinely fits** mythology, folklore, epics, temples, warriors, or ancient mysteries (never repeating back-to-back). Modern science, tech, biology, or space-data topics automatically stay on the 7 graphic styles.
+- **Quota Note (important):** Automatic daily generation of `4:3` cel-shaded anime keyframe plates calls Gemini Image API (`gemini-3.1-flash-image` / `gemini-3.1-flash-lite-image`). **On the free tier, Google AI Studio returns `HTTP 429` (image generation quota = 0).** To enable live daily anime plates:
+  1. Enable **paid billing** on your Google AI Studio project for `GEMINI_RAW_API_KEY`, **or**
+  2. Supply pre-staged `4:3` images locally with `--style mythic-cinema-reel --plates-dir path/to/plates/`.
+  3. Whenever image quota is unavailable, the pipeline **logs the quota note** inside `_UPLOAD_KIT.txt` / `_meta.json` and **falls back cleanly to `dark-documentary`** so daily scheduled runs never fail.
+
 ## Setup (GitHub Actions Daily Automation)
 1. Go to **Settings → Secrets and variables → Actions → New repository secret**.
 2. Add **`GEMINI_RAW_API_KEY`** with your Google AI Studio API key.

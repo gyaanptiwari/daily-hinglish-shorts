@@ -24,6 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from build_composition import build_hyperframes_project
+from build_mythic_reel import (
+    MYTHIC_FALLBACK_STYLE,
+    MYTHIC_FPS,
+    MYTHIC_STYLE,
+    build_mythic_project,
+    generate_mythic_plates,
+    is_mythic_suitable,
+)
 from build_styled_video import ALL_STYLES, CANVAS_STYLES, build_styled_project, pick_next_style
 from generate_audio import build_audio_pipeline
 from generate_script import HISTORY_PATH, generate_script, load_json, save_json, validate_script
@@ -71,14 +79,20 @@ def main() -> None:
     parser.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
     parser.add_argument(
         "--style",
-        choices=["rotate"] + ALL_STYLES,
-        help="Visual style slug or 'rotate' to auto-cycle daily (default from config.json).",
+        choices=["rotate", MYTHIC_STYLE] + ALL_STYLES,
+        help="Visual style slug, 'mythic-cinema-reel' (if suitable & quota available), or 'rotate' daily.",
     )
+    parser.add_argument(
+        "--plates-dir",
+        type=Path,
+        help="Optional directory of pre-staged 4:3 images for mythic-cinema-reel (bypasses Gemini Image API quota).",
+    )
+    parser.add_argument("--force-mythic", action="store_true", help="Force mythic-cinema-reel even if topic heuristic flags it as science/tech.")
     parser.add_argument("--tts-engine", choices=["gemini", "edgetts"], help="Override TTS engine (default: gemini).")
     parser.add_argument("--voice", help="Override voice (Gemini: Charon/Puck/Orus/Kore/Aoede; EdgeTTS: hi-IN-MadhurNeural).")
     parser.add_argument("--caption-engine", choices=["auto", "edgetts", "whisper"], help="Override word timestamp engine.")
     parser.add_argument("--quality", choices=["draft", "standard", "high"], help="Override render quality (HyperFrames).")
-    parser.add_argument("--fps", type=int, help="Override output FPS (default 30).")
+    parser.add_argument("--fps", type=int, help="Override output FPS (default 30; 24 for mythic-cinema-reel).")
     parser.add_argument("--workers", type=int, default=4, help="Parallel render workers for Playwright canvas styles.")
     parser.add_argument("--max-mb", type=float, default=None, help="Optional size cap (MB) to re-encode below; unset keeps full quality.")
     parser.add_argument("--skip-check", action="store_true", help="Skip hyperframes lint/check step.")
@@ -90,13 +104,7 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Resolve visual style (rotate daily unless explicitly pinned)
     style_choice = args.style or cfg.get("video", {}).get("style", "rotate")
-    if style_choice == "rotate":
-        style_slug = pick_next_style(HISTORY_PATH, TRACKER_JSON)
-    else:
-        style_slug = style_choice
-    print(f"Selected visual style: {style_slug}")
 
     # Step 1: Script
     if args.script:
@@ -108,6 +116,41 @@ def main() -> None:
     else:
         script_path = generate_script(topic=args.topic, provider=args.provider)
         script = validate_script(load_json(script_path, {}))
+
+    # Step 1b: Resolve visual style with smart mythic-cinema-reel suitability gating
+    style_note = ""
+    mythic_suitable, mythic_reason = is_mythic_suitable(script)
+    recent_style = None
+    if TRACKER_JSON.exists():
+        try:
+            tr = json.loads(TRACKER_JSON.read_text(encoding="utf-8"))
+            if tr:
+                recent_style = tr[0].get("style")
+        except Exception:
+            pass
+
+    auto_prefer = bool(cfg.get("video", {}).get("mythic_auto_prefer", True))
+    if style_choice == "rotate":
+        if auto_prefer and mythic_suitable and recent_style != MYTHIC_STYLE:
+            style_slug = MYTHIC_STYLE
+            print(f"Smart style match: {MYTHIC_STYLE} ({mythic_reason})")
+        else:
+            style_slug = pick_next_style(HISTORY_PATH, TRACKER_JSON)
+            if mythic_suitable and recent_style == MYTHIC_STYLE:
+                print(f"Skipping back-to-back {MYTHIC_STYLE}; rotating to {style_slug}")
+    elif style_choice == MYTHIC_STYLE:
+        if not mythic_suitable and not args.force_mythic and not args.plates_dir:
+            style_slug = MYTHIC_FALLBACK_STYLE
+            style_note = (
+                f"Requested {MYTHIC_STYLE}, but script did not fit mythic/folklore style "
+                f"({mythic_reason}). Switched to {MYTHIC_FALLBACK_STYLE} (use --force-mythic to override)."
+            )
+            print(f"NOTE: {style_note}")
+        else:
+            style_slug = MYTHIC_STYLE
+    else:
+        style_slug = style_choice
+    print(f"Selected visual style: {style_slug}")
 
     date_prefix = dt.date.today().isoformat()
     run_id = f"{date_prefix}_{script['slug']}"
@@ -128,9 +171,27 @@ def main() -> None:
     )
     timeline["style"] = style_slug
 
-    # Step 4: Build Composition (Lemo-Opuscar Canvas/SVG style OR HyperFrames neon-glass)
-    use_canvas = style_slug in CANVAS_STYLES
-    if use_canvas:
+    # Step 4: Build Composition (mythic-cinema-reel w/ quota fallback, Lemo-Opuscar Canvas/SVG, or HyperFrames)
+    mythic_plates: list[Path] = []
+    if style_slug == MYTHIC_STYLE:
+        ok, mythic_plates, note = generate_mythic_plates(
+            timeline=timeline,
+            plates_dir=work_dir / "plates",
+            prestaged_dir=args.plates_dir.resolve() if args.plates_dir else None,
+        )
+        if not ok:
+            style_note = note
+            style_slug = MYTHIC_FALLBACK_STYLE
+            timeline["style"] = style_slug
+            print(f"\n[fallback] Switching to '{style_slug}' cleanly so daily run succeeds.\n  Reason: {style_note}\n")
+        elif note:
+            style_note = note
+
+    use_mythic = style_slug == MYTHIC_STYLE
+    use_canvas = use_mythic or (style_slug in CANVAS_STYLES)
+    if use_mythic:
+        build_mythic_project(timeline=timeline, project_dir=comp_dir, cfg=cfg, plate_paths=mythic_plates)
+    elif use_canvas:
         build_styled_project(timeline=timeline, project_dir=comp_dir, cfg=cfg, style_slug=style_slug)
     else:
         build_hyperframes_project(timeline=timeline, project_dir=comp_dir, cfg=cfg)
@@ -166,6 +227,7 @@ def main() -> None:
         "episode_tag": script.get("episode_tag"),
         "category": script.get("category"),
         "style": style_slug,
+        "style_note": style_note,
         "description": script.get("description", ""),
         "hashtags": script.get("hashtags", []),
         "pinned_comment": script.get("pinned_comment", ""),
@@ -190,8 +252,8 @@ def main() -> None:
         print(f"Upload Kit: {out_kit}")
         return
 
-    # Step 5: Render MP4
-    fps = args.fps or int(cfg.get("video", {}).get("fps", 30))
+    # Step 5: Render MP4 (mythic-cinema-reel defaults to cinematic 24 fps)
+    fps = args.fps or (MYTHIC_FPS if use_mythic else int(cfg.get("video", {}).get("fps", 30)))
     width = int(cfg.get("video", {}).get("width", 1080))
     height = int(cfg.get("video", {}).get("height", 1920))
     quality = args.quality or cfg.get("video", {}).get("quality", "high")
