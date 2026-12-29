@@ -1,0 +1,43 @@
+name: Send Sample Video to Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Temporary branch containing video + _meta.json + _UPLOAD_KIT.txt in delivery/"
+        required: true
+        default: "temp-tg-delivery"
+      run_id:
+        description: "Base filename prefix (without extension)"
+        required: true
+        default: "markandeya-kalantaka-mythic-reel"
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main (scripts)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+
+      - name: Checkout delivery files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          path: payload
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send full-quality MP4 + Upload Kit to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 repo/src/send_telegram.py \
+            --meta "payload/delivery/${{ inputs.run_id }}_meta.json" \
+            --video "payload/delivery/${{ inputs.run_id }}.mp4"
