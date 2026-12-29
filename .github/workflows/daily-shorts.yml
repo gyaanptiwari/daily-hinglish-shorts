@@ -42,6 +42,11 @@ on:
           - private
         required: false
         default: 'public'
+      send_telegram:
+        description: 'Send video & Upload Kit notepad to Telegram (requires Telegram secrets)'
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -110,6 +115,18 @@ jobs:
             exit 0
           fi
           python3 src/upload_youtube.py --privacy "$YOUTUBE_PRIVACY" --post-comment
+
+      - name: Send video and Upload Kit to Telegram
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.send_telegram != 'false' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram secrets not configured yet — skipping Telegram delivery."
+            exit 0
+          fi
+          python3 src/send_telegram.py
 
       - name: Upload MP4, SRT, and Upload Kit artifacts
         uses: actions/upload-artifact@v4

@@ -48,6 +48,17 @@ Once these 3 GitHub Actions secrets are added, every daily run automatically pub
 
 Test safely anytime via **Run workflow** with `youtube_privacy = private` before switching to `public`.
 
+## Telegram Delivery (Optional)
+Automatically receives the **video MP4**, the **`_UPLOAD_KIT.txt` notepad file**, and a **copy-paste summary message** (title, alt titles, description, hashtags, and YouTube link if uploaded) in your Telegram:
+1. Open **@BotFather** in Telegram → send `/newbot` → copy the bot token.
+2. Open your new bot and tap **Start** (so it's allowed to message you).
+3. Message **@userinfobot** to copy your numeric **Chat ID**.
+4. Add both secrets under **GitHub Repo → Settings → Secrets and variables → Actions**:
+   - `TELEGRAM_BOT_TOKEN`
+   - `TELEGRAM_CHAT_ID`
+
+*(If a master MP4 ever exceeds Telegram's 50 MB Bot API cap, `send_telegram.py` makes a temporary ~42 MB copy strictly for Telegram without touching the full-quality master.)*
+
 ## Local / Manual Usage
 ```bash
 # Generate and render a brand-new Short
