@@ -26,5 +26,12 @@
     "slug": "heartbeat-lifetime-quota",
     "category": "science",
     "script_path": "scripts/2026-12-29_heartbeat-lifetime-quota.json"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "Aapki body ka yeh secret bacteria immortality de sakta hai?",
+    "slug": "immortal-tardigrade-secret",
+    "category": "science",
+    "script_path": "scripts/2026-12-30_immortal-tardigrade-secret.json"
   }
 ]
