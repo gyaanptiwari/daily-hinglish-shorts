@@ -18,8 +18,10 @@
       "vintage-collage",
       "blueprint",
       "whiteboard",
-      "neon-glass"
+      "neon-glass",
+      "tech-hybrid-reel"
     ],
+    "tech_hybrid_auto_prefer": true,
     "mythic_auto_prefer": true,
     "mythic_image_model": "gemini-3.1-flash-image",
     "mythic_quota_note": "Gemini Image API free tier returns HTTP 429 (quota=0). Enable paid billing in Google AI Studio or pass --plates-dir; otherwise pipeline falls back to dark-documentary."

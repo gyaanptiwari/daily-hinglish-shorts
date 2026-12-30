@@ -11,7 +11,7 @@ Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **intere
 - **Tracker & Upload Kit** — logs every run (`READY` / `FAILED` / `UPLOADED`) into `TRACKER.md`, `tracker.csv`, and `tracker.json`, and generates a copy-paste `output/<run_id>_UPLOAD_KIT.txt`.
 
 ## Daily Rotating Visual Styles (`--style rotate`)
-Every day's Short automatically cycles through **7 distinct 1080×1920 visual styles** (never repeating back-to-back), logged in `TRACKER.md`:
+Every day's Short automatically cycles through **8 distinct 1080×1920 visual styles** (never repeating back-to-back), logged in `TRACKER.md`:
 1. **`halftone-dossier`** — Cream archive paper, rotated Ben-Day halftone dots, rubber stamps, diagonal dot wipes
 2. **`dark-documentary`** — Matte black radar sweep, contour rings, cold echoes, warm amber target accent
 3. **`swiss-motion`** — Museum white, 12-column hairline grid, stark black & vermilion editorial blocks
@@ -19,6 +19,7 @@ Every day's Short automatically cycles through **7 distinct 1080×1920 visual st
 5. **`blueprint`** — Prussian blue drafting sheet, dual coordinate grid, cyan schematic callouts
 6. **`whiteboard`** — Marker-board dot grid, hand-drawn line-boil boxes, highlighter swipes
 7. **`neon-glass`** — HyperFrames dark atmospheric glassmorphism with glowing medallions
+8. **`tech-hybrid-reel`** — Alternates warm sunset `Three.js` toon-shaded 3D mascot cutaways (vendored offline in `assets/vendor/`) with `#0C0B19` midnight-grid color-coded diagrams, segmented progress rail, progressive white→grey subtitles, and a color-coded Recap cheat-sheet table (auto-preferred for tech/system-design/process topics)
 
 All rendered outputs are encoded at **full master quality** (`CRF 17` / `high`, `192 kbps` AAC, `+faststart`, no bitrate cap) for sharp uploads to YouTube Shorts, Instagram Reels, and Facebook Reels. Pass `--max-mb 18` only if you want a smaller preview file.
 

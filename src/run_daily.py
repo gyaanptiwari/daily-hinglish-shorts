@@ -33,6 +33,11 @@ from build_mythic_reel import (
     is_mythic_suitable,
 )
 from build_styled_video import ALL_STYLES, CANVAS_STYLES, build_styled_project, pick_next_style
+from build_tech_hybrid import (
+    TECH_HYBRID_STYLE,
+    build_tech_hybrid_project,
+    is_tech_hybrid_suitable,
+)
 from generate_audio import build_audio_pipeline
 from generate_script import HISTORY_PATH, generate_script, load_json, save_json, validate_script
 from qc_check import format_qc_summary, run_qc
@@ -131,14 +136,21 @@ def main() -> None:
             pass
 
     auto_prefer = bool(cfg.get("video", {}).get("mythic_auto_prefer", True))
+    tech_auto_prefer = bool(cfg.get("video", {}).get("tech_hybrid_auto_prefer", True))
+    tech_suitable, tech_reason = is_tech_hybrid_suitable(script)
     if style_choice == "rotate":
         if auto_prefer and mythic_suitable and recent_style != MYTHIC_STYLE:
             style_slug = MYTHIC_STYLE
             print(f"Smart style match: {MYTHIC_STYLE} ({mythic_reason})")
+        elif tech_auto_prefer and tech_suitable and recent_style != TECH_HYBRID_STYLE:
+            style_slug = TECH_HYBRID_STYLE
+            print(f"Smart style match: {TECH_HYBRID_STYLE} ({tech_reason})")
         else:
             style_slug = pick_next_style(HISTORY_PATH, TRACKER_JSON)
             if mythic_suitable and recent_style == MYTHIC_STYLE:
                 print(f"Skipping back-to-back {MYTHIC_STYLE}; rotating to {style_slug}")
+            elif tech_suitable and recent_style == TECH_HYBRID_STYLE:
+                print(f"Skipping back-to-back {TECH_HYBRID_STYLE}; rotating to {style_slug}")
     elif style_choice == MYTHIC_STYLE:
         if not mythic_suitable and not args.force_mythic and not args.plates_dir:
             style_slug = MYTHIC_FALLBACK_STYLE
@@ -172,7 +184,7 @@ def main() -> None:
     )
     timeline["style"] = style_slug
 
-    # Step 4: Build Composition (mythic-cinema-reel w/ quota fallback, Lemo-Opuscar Canvas/SVG, or HyperFrames)
+    # Step 4: Build Composition (mythic-cinema-reel, tech-hybrid-reel, Lemo-Opuscar Canvas/SVG, or HyperFrames)
     mythic_plates: list[Path] = []
     if style_slug == MYTHIC_STYLE:
         ok, mythic_plates, note = generate_mythic_plates(
@@ -189,9 +201,12 @@ def main() -> None:
             style_note = note
 
     use_mythic = style_slug == MYTHIC_STYLE
-    use_canvas = use_mythic or (style_slug in CANVAS_STYLES)
+    use_tech_hybrid = style_slug == TECH_HYBRID_STYLE
+    use_canvas = use_mythic or use_tech_hybrid or (style_slug in CANVAS_STYLES)
     if use_mythic:
         build_mythic_project(timeline=timeline, project_dir=comp_dir, cfg=cfg, plate_paths=mythic_plates)
+    elif use_tech_hybrid:
+        build_tech_hybrid_project(timeline=timeline, project_dir=comp_dir, cfg=cfg)
     elif use_canvas:
         build_styled_project(timeline=timeline, project_dir=comp_dir, cfg=cfg, style_slug=style_slug)
     else:

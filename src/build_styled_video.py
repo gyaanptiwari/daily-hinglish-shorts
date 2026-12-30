@@ -38,6 +38,7 @@ ALL_STYLES = [
     "blueprint",
     "whiteboard",
     "neon-glass",
+    "tech-hybrid-reel",
 ]
 
 STYLE_PALETTES = {
