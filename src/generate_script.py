@@ -606,6 +606,7 @@ def call_gemini(prompt: str, api_key: str, model: str) -> str:
         "generationConfig": {
             "temperature": 0.85,
             "responseMimeType": "application/json",
+            "maxOutputTokens": 6144,
         },
     }
     body_bytes = json.dumps(payload).encode("utf-8")
@@ -673,7 +674,21 @@ def extract_json(raw: str) -> dict:
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    # Isolate outermost JSON object and strip trailing commas before } or ]
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        candidate = text[start : end + 1]
+    else:
+        candidate = text
+    candidate = re.sub(r",\s*([}\]])", r"\1", candidate)
+    # Remove illegal raw control chars (tabs/newlines inside quoted strings)
+    candidate = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", candidate)
+    return json.loads(candidate)
 
 
 def sanitize_slug(slug: str) -> str:
@@ -854,7 +869,18 @@ def generate_script(topic: str | None = None, provider: str = "auto", slot: str 
         else:
             raise ValueError(f"Unsupported provider: {provider}")
 
-        candidate = validate_script(extract_json(raw))
+        try:
+            candidate = validate_script(extract_json(raw))
+        except (json.JSONDecodeError, ValueError) as exc:
+            print(f"  WARN: Invalid JSON/schema on attempt {attempt}/{max_retries}: {exc}")
+            if attempt >= max_retries:
+                raise
+            retry_feedback = (
+                "\nPREVIOUS OUTPUT HAD INVALID JSON SYNTAX "
+                f"({str(exc)[:140]}). Return STRICT valid JSON only: double-quote every property name, "
+                "escape quotes inside strings, use single quotes inside SQL code snippets, and NO trailing commas.\n"
+            )
+            continue
 
         # Keep only verified grounding URLs (never trust fabricated URLs from LLM)
         allowed_urls = {s["url"] for s in grounding.get("sources", [])}
