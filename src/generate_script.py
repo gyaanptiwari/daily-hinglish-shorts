@@ -164,20 +164,28 @@ OUTPUT & TIMING RULES:
        - "Save this for your next interview."
        - "Comment which concept I should explain next."
      STRICT BRAND RULE: Do NOT mention ANY channel name or handle (NO "Kissa & Vigyan", NO "@...").
-4. Visual metadata per scene:
-   - `eyebrow`: 2–4 uppercase words (e.g., "MICROSOFT FABRIC", "SQL INTERNALS").
-   - `headline`: 3–6 bold punchy words (fits cleanly on 1–2 lines on mobile).
-   - `subtext`: concise 1-line supporting detail (max 11 words).
-   - `accent_words`: 1–3 key words from that scene's narration to highlight in captions.
-   - `icon`: choose from """ + str(sorted(ALLOWED_ICONS)) + """.
-   - `visual_direction`: short visual/animation note (diagram, flow, camera move, transition).
-   - `camera_movement`: e.g., "steady zoom-in", "pan left-to-right", "locked crisp hold".
-   - `transition`: e.g., "clean cut", "swipe slide", "node highlight reveal".
-   - Template-specific fields:
-     - `big_stat`: `stat_value` (numeric/short), `stat_suffix`, `stat_label`.
-     - `timeline_year`: `year` (or milestone tag like "STEP 1" / "2023"), `event_label` (2–4 words).
-     - `split_compare`: `left_title`, `left_value`, `right_title`, `right_value`.
-     - `fact_card`: `badge`, `bullets` (array of 2 concise items, max 6 words each).
+4. Visual metadata per scene — MANDATORY `visual` COMPONENT:
+   Every scene MUST include a structured `"visual"` object that LITERALLY illustrates what the narration says (NEVER rely on generic icons!):
+   - Choose `"type"` from:
+     - `"code_block"`: Use whenever explaining SQL, Python, YAML, JSON, CLI, or query syntax!
+       Fields: `"title"` (e.g., `"NESTED SUBQUERY"`), `"language"` (`"sql"|"python"|"yaml"|"json"|"bash"`),
+       `"lines"` (3–6 items: `{"text": "...", "role": "normal|highlight|warn|good|comment", "note": "optional 1-2 word pill"}`),
+       `"badge"` (short takeaway pill), `"badge_tone"` (`"warn"|"good"|"info"|"accent"`).
+     - `"pipeline_flow"`: Use for execution paths, data pipelines, disk writes, API calls, caching!
+       Fields: `"nodes"` (3–4 items: `{"label": "...", "sub": "short detail", "tag": "optional badge", "tone": "accent|warn|good|info"}`),
+       `"badge"`, `"badge_tone"`.
+     - `"decision_matrix"`: Use whenever comparing 2–3 options (e.g., `Subquery | CTE | Temp Table`)!
+       Fields: `"columns"` (2–3 short names), `"rows"` (3–4 items: `{"metric": "Reuse", "values": ["1x", "1 Query", "Multi"], "tones": ["warn", "info", "good"]}`),
+       `"badge"`, `"badge_tone"`.
+     - `"layer_stack"`: Use for architecture layers (Bronze/Silver/Gold, App/API/DB, Semantic/Lake)!
+       Fields: `"layers"` (3–4 items: `{"label": "...", "sub": "...", "tone": "accent|good|info|warn"}`), `"badge"`, `"badge_tone"`.
+     - `"metric_bars"`: Use for relative speed/cost/latency/memory trade-offs (NO invented numeric benchmarks; use qualitative labels like `"High"`, `"Low"`, `"O(log N)"`).
+       Fields: `"bars"` (2–4 items: `{"label": "...", "pct": 10-95, "val": "short label", "tone": "warn|good|info|accent"}`), `"badge"`, `"badge_tone"`.
+     - `"split_compare"`: Genuine A vs B side-by-side comparison ONLY (never two traits of the same thing!).
+       Fields: `"left": {"title": "...", "tag": "...", "items": ["...", "..."]}`, `"right": {"title": "...", "tag": "...", "items": ["...", "..."]}`, `"badge"`, `"badge_tone"`.
+     - `"recap_table"`: REQUIRED on the final `cta_outro` scene!
+       Fields: `"rows"` (3–4 rows: `{"left": "Subquery", "right": "Simple filter", "tone": "warn|info|good|accent"}`).
+   - Also keep `eyebrow` (2–4 uppercase words), `headline` (3–6 bold punchy words), `subtext` (max 11 words), `accent_words` (1–3 words), `icon` (from """ + str(sorted(ALLOWED_ICONS)) + """), `visual_direction`, `camera_movement`, `transition`.
 5. Technical integrity:
    - NEVER invent product capabilities, benchmarks, release dates, statistics, or URLs.
    - Only include URLs in `source_urls` if supplied in the RESEARCH BRIEF below; otherwise leave `[]`.
@@ -218,11 +226,11 @@ JSON SCHEMA:
   "pinned_comment": "Short technical question inviting viewers to share experience or next topic (NO channel name).",
   "keywords": ["search keyword 1", "search keyword 2", "keyword 3"],
   "visual_direction": {
-    "mood": "Crisp dark-grid technical blueprint",
-    "color_palette": "Midnight #0C0B19 with cyan/blue/amber/emerald concept accents",
-    "lighting": "High-contrast flat luminous diagram glow",
-    "typography": "Bold display sans + monospace technical tags",
-    "motion_graphics": "Animated node flows, metric comparisons, progressive captions, recap table"
+    "mood": "Crisp technical explainer matching active theme",
+    "color_palette": "Theme-native high-contrast ink + semantic good/warn/info accents",
+    "lighting": "Flat crisp diagram clarity",
+    "typography": "Bold display sans + monospace code/labels",
+    "motion_graphics": "Beat-synced code line highlights, pipeline flows, decision matrices, recap table"
   },
   "sound_design": {
     "music_mood": "Subtle ambient electronic bed (low volume 0.045)",
@@ -232,8 +240,8 @@ JSON SCHEMA:
   "thumbnail_concept": {
     "main_visual": "High-contrast central architecture comparison or bottleneck visual",
     "headline": "Max 5 punchy words",
-    "composition": "Center hero graphic, dark midnight grid, clean margins",
-    "color_direction": "Dark slate background with bright cyan/amber contrast",
+    "composition": "Center hero graphic, clean margins",
+    "color_direction": "High-contrast semantic accents",
     "curiosity_element": "Visual gap, warning indicator, or unexpected comparison arrow"
   },
   "source_urls": [],
@@ -247,16 +255,27 @@ JSON SCHEMA:
     {
       "id": 1,
       "template": "hook_impact",
-      "eyebrow": "SHORT TAG",
-      "headline": "Bold Headline Here",
+      "eyebrow": "SQL PERFORMANCE",
+      "headline": "Query Slow Kyun Hai?",
       "subtext": "Crisp supporting phrase",
       "narration": "Natural spoken Hinglish narration.",
       "icon": "bolt",
       "sfx": "impact",
       "accent_words": ["keyword1", "keyword2"],
-      "visual_direction": "Crisp diagram animation note",
+      "visual_direction": "SQL snippet highlighting slow nested query",
       "camera_movement": "steady push-in",
-      "transition": "clean cut"
+      "transition": "clean cut",
+      "visual": {
+        "type": "code_block",
+        "title": "SLOW QUERY",
+        "language": "sql",
+        "lines": [
+          {"text": "SELECT * FROM orders o", "role": "normal"},
+          {"text": "WHERE o.total > (SELECT AVG(total) FROM orders)", "role": "warn", "note": "RE-EVAL?"}
+        ],
+        "badge": "WRONG PATTERN = SLOW QUERY",
+        "badge_tone": "warn"
+      }
     }
   ]
 }"""

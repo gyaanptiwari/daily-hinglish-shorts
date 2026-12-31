@@ -117,7 +117,19 @@ def render_scene_html(scene: dict, total_scenes: int, handle: str) -> str:
     progress_label = f"{sid:02d} / {total_scenes:02d}"
 
     inner = ""
-    if tpl == "hook_impact":
+    if has_visual_spec(scene):
+        vtype = scene["visual"]["type"]
+        vis_html = render_visual_html(scene, dark_surface=True)
+        sub_html = f'<p class="hero-sub anim-rise" style="font-size:28px;margin-top:16px;">{subtext}</p>' if (subtext and vtype != "recap_table") else ""
+        inner = f"""
+          <div class="eyebrow-pill anim-drop">{eyebrow}</div>
+          <h2 class="scene-headline anim-slam" style="font-size:58px;line-height:1.08;margin:14px 0 22px;">{headline}</h2>
+          <div class="anim-pop" style="width:100%;--vc-surface:rgba(15,23,42,0.82);--vc-node-bg:rgba(30,41,59,0.86);--vc-ink:#F8FAFC;--vc-muted:#CBD5E1;--vc-border:var(--primary,#38bdf8);--vc-border-soft:rgba(148,163,184,0.32);--vc-accent:var(--primary,#38bdf8);--vc-accent-ink:#040b18;--vc-th-bg:rgba(56,189,248,0.16);--vc-code-bg:#070d1a;--vc-radius:20px;--vc-border-w:2px;--vc-font-mono:monospace;--vc-font-sans:'Poppins',sans-serif;">
+            {vis_html}
+          </div>
+          {sub_html}
+        """
+    elif tpl == "hook_impact":
         inner = f"""
           <div class="hook-badge anim-pop">
             <span class="pulse-dot"></span>
@@ -1032,6 +1044,7 @@ def build_hyperframes_project(timeline: dict, project_dir: Path, cfg: dict) -> P
 
   <script src="./gsap.min.js"></script>
   <script>
+    {vc_animate_js()}
     (function () {{
       const SCENES = {scenes_js_data};
       const CAPS = {caps_js_data};
@@ -1169,6 +1182,17 @@ def build_hyperframes_project(timeline: dict, project_dir: Path, cfg: dict) -> P
               }}
             }}, t0 + 0.14);
           }}
+        }}
+
+        // Beat-synced script-driven visual component progress (HyperFrames scrub-safe)
+        if (document.getElementById("vc-" + sc.id) && typeof window.vcAnimate === "function") {{
+          const vcProxy = {{ t: 0 }};
+          tl.to(vcProxy, {{
+            t: sc.duration,
+            duration: sc.duration,
+            ease: "none",
+            onUpdate: () => window.vcAnimate(sc.id, vcProxy.t, sc.duration),
+          }}, t0);
         }}
 
         // Crisp exit before next cut

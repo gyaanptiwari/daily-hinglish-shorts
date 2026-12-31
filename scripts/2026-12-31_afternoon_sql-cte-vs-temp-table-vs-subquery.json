@@ -78,7 +78,7 @@
       "id": 1,
       "template": "hook_impact",
       "eyebrow": "SQL PERFORMANCE",
-      "headline": "CTE vs Temp Table vs Subquery",
+      "headline": "SQL Query Slow Kyun Hai?",
       "subtext": "Which one actually makes your query faster?",
       "narration": "Aapka SQL query slow kyun chal raha hai? Kya aapne galat jagah CTE ya Temp Table use kiya hai?",
       "icon": "bolt",
@@ -90,13 +90,43 @@
       ],
       "visual_direction": "Code snippet zooming in with a red latency warning banner",
       "camera_movement": "steady push-in",
-      "transition": "clean cut"
+      "transition": "clean cut",
+      "visual": {
+        "type": "code_block",
+        "title": "SLOW_QUERY.SQL",
+        "language": "sql",
+        "lines": [
+          {
+            "text": "SELECT o.id, o.customer, o.total",
+            "role": "normal"
+          },
+          {
+            "text": "FROM orders o",
+            "role": "normal"
+          },
+          {
+            "text": "WHERE o.total > (",
+            "role": "warn"
+          },
+          {
+            "text": "  SELECT AVG(total) FROM orders",
+            "role": "warn",
+            "note": "SLOW?"
+          },
+          {
+            "text": ")",
+            "role": "warn"
+          }
+        ],
+        "badge": "CTE vs #TEMP vs SUBQUERY — PICK RIGHT!",
+        "badge_tone": "warn"
+      }
     },
     {
       "id": 2,
       "template": "split_compare",
       "eyebrow": "THE SUBQUERY",
-      "headline": "Inline & Stateless",
+      "headline": "Subquery: Inline & Nested",
       "subtext": "Executed repeatedly per outer row if not optimized",
       "narration": "Subquery ek inline expression hai. Chote filters ke liye yeh mast hai, lekin agar complex data ho toh query optimizer isko baar baar evaluate kar sakta hai.",
       "icon": "bolt",
@@ -112,13 +142,44 @@
       "left_title": "Scope",
       "left_value": "Isolated / Inline",
       "right_title": "Execution",
-      "right_value": "Repeated Eval"
+      "right_value": "Repeated Eval",
+      "visual": {
+        "type": "code_block",
+        "title": "NESTED_SUBQUERY",
+        "language": "sql",
+        "lines": [
+          {
+            "text": "SELECT id, amount FROM orders o",
+            "role": "normal"
+          },
+          {
+            "text": "WHERE o.amount > (",
+            "role": "highlight"
+          },
+          {
+            "text": "  SELECT AVG(amount) FROM orders x",
+            "role": "warn",
+            "note": "INLINE"
+          },
+          {
+            "text": "  WHERE x.region = o.region",
+            "role": "warn",
+            "note": "PER ROW?"
+          },
+          {
+            "text": ")",
+            "role": "highlight"
+          }
+        ],
+        "badge": "GREAT FOR SIMPLE FILTERS · WATCH RE-EVAL",
+        "badge_tone": "warn"
+      }
     },
     {
       "id": 3,
       "template": "fact_card",
       "eyebrow": "THE CTE",
-      "headline": "Readability Champion",
+      "headline": "CTE: Clean WITH AS Block",
       "subtext": "Common Table Expression syntax is clean, but not a physical table",
       "narration": "CTE yaani Common Table Expression. Code readable banata hai aur recursive queries ke liye best hai. Lekin yaad rakho, yeh physical table nahi hai—yeh sirf query execution plan ka ek macro hai!",
       "icon": "book",
@@ -135,13 +196,44 @@
       "bullets": [
         "Improves query readability significantly",
         "Not materialized physically by default"
-      ]
+      ],
+      "visual": {
+        "type": "code_block",
+        "title": "CTE_WITH_AS",
+        "language": "sql",
+        "lines": [
+          {
+            "text": "WITH high_orders AS (",
+            "role": "highlight",
+            "note": "READABLE"
+          },
+          {
+            "text": "  SELECT id, total FROM orders",
+            "role": "normal"
+          },
+          {
+            "text": "  WHERE total > 5000",
+            "role": "normal"
+          },
+          {
+            "text": ")",
+            "role": "highlight"
+          },
+          {
+            "text": "SELECT * FROM high_orders;",
+            "role": "good",
+            "note": "RECURSION OK"
+          }
+        ],
+        "badge": "NOT A PHYSICAL TABLE · QUERY PLAN MACRO",
+        "badge_tone": "info"
+      }
     },
     {
       "id": 4,
       "template": "reveal_twist",
       "eyebrow": "THE TEMP TABLE",
-      "headline": "Heavy Duty Storage",
+      "headline": "Temp Table: tempdb Power",
       "subtext": "Writes data to tempdb with indexes and statistics",
       "narration": "Lekin jab baat aati hai heavy data reuse ki across multiple steps, toh enter karta hai Temp Table (#temp). Yeh tempdb mein data physically write karta hai, indexes support karta hai, aur complex joins ko fast banata hai.",
       "icon": "bolt",
@@ -153,7 +245,38 @@
       ],
       "visual_direction": "Disk I/O icon lighting up with data being written to tempdb storage",
       "camera_movement": "steady zoom-in",
-      "transition": "clean cut"
+      "transition": "clean cut",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "Heavy Query Result",
+            "sub": "Millions of intermediate rows",
+            "tag": "MULTI-STEP",
+            "tone": "accent"
+          },
+          {
+            "label": "CREATE TABLE #temp",
+            "sub": "Materialized into tempdb storage",
+            "tag": "PHYSICAL",
+            "tone": "warn"
+          },
+          {
+            "label": "CREATE INDEX on #temp",
+            "sub": "Stats + indexes enabled",
+            "tag": "OPTIMIZED",
+            "tone": "good"
+          },
+          {
+            "label": "Fast Downstream Joins",
+            "sub": "Reuse across multiple queries",
+            "tag": "SPEED UP",
+            "tone": "good"
+          }
+        ],
+        "badge": "PHYSICAL IN TEMPDB + INDEX SUPPORT",
+        "badge_tone": "good"
+      }
     },
     {
       "id": 5,
@@ -173,13 +296,77 @@
       "camera_movement": "pan right-to-left",
       "transition": "swipe slide",
       "year": "GUIDE",
-      "event_label": "Match Pattern to Task"
+      "event_label": "Match Pattern to Task",
+      "visual": {
+        "type": "decision_matrix",
+        "columns": [
+          "Subquery",
+          "CTE",
+          "Temp Table"
+        ],
+        "rows": [
+          {
+            "metric": "Reuse",
+            "values": [
+              "1x Only",
+              "1 Query",
+              "Multi-Step"
+            ],
+            "tones": [
+              "warn",
+              "info",
+              "good"
+            ]
+          },
+          {
+            "metric": "Physical",
+            "values": [
+              "No",
+              "No*",
+              "tempdb"
+            ],
+            "tones": [
+              "muted",
+              "info",
+              "good"
+            ]
+          },
+          {
+            "metric": "Indexes",
+            "values": [
+              "No",
+              "No",
+              "Yes"
+            ],
+            "tones": [
+              "warn",
+              "warn",
+              "good"
+            ]
+          },
+          {
+            "metric": "Best For",
+            "values": [
+              "Filters",
+              "Clean/Tree",
+              "Heavy Join"
+            ],
+            "tones": [
+              "info",
+              "accent",
+              "good"
+            ]
+          }
+        ],
+        "badge": "*NOT MATERIALIZED BY DEFAULT IN MOST ENGINES",
+        "badge_tone": "info"
+      }
     },
     {
       "id": 6,
       "template": "cta_outro",
       "eyebrow": "SMART ENGINEERING",
-      "headline": "Master Your SQL Performance",
+      "headline": "Quick Recap",
       "subtext": "Understand your execution plan before choosing storage",
       "narration": "Execution plan check karna mat bhoolna. Save this for your next interview.",
       "icon": "rocket",
@@ -191,7 +378,27 @@
       "visual_direction": "Clean minimalist branding slide with tech icons floating subtly",
       "camera_movement": "steady hold",
       "transition": "clean cut",
-      "cta_text": "Save this for your next interview."
+      "cta_text": "Save this for your next interview.",
+      "visual": {
+        "type": "recap_table",
+        "rows": [
+          {
+            "left": "Subquery",
+            "right": "Simple isolated filters",
+            "tone": "warn"
+          },
+          {
+            "left": "CTE",
+            "right": "Readable SQL & recursion",
+            "tone": "info"
+          },
+          {
+            "left": "#temp Table",
+            "right": "Heavy reuse + indexes",
+            "tone": "good"
+          }
+        ]
+      }
     }
   ],
   "slot": "afternoon",

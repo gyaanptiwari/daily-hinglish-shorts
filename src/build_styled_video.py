@@ -21,6 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
 
+from visual_components import (
+    VC_TECH_STAMPS,
+    has_visual_spec,
+    render_visual_html,
+    vc_animate_js,
+    vc_css,
+)
+
 CANVAS_STYLES = [
     "halftone-dossier",
     "dark-documentary",
@@ -324,11 +332,32 @@ def build_scene_markup(scene: dict, idx: int, total: int, pal: dict, handle: str
     hl_cls = "hl-wrap has-shadow" if shadow_on else "hl-wrap"
     is_dark_twist = tpl == "reveal_twist" and pal["name"] in ("Halftone Dossier", "Vintage Engraving Collage", "Swiss Motion Graphics")
     sc_cls = "scene-node dark-invert" if is_dark_twist else "scene-node"
+    is_light_style = pal["name"] in ("Halftone Dossier", "Swiss Motion Graphics", "Vintage Engraving Collage", "Marker Whiteboard")
 
     stamp_html = ""
     if pal["stamps"]:
-        st_label = esc(pal["stamp_words"].get(tpl, "FACT"))
+        if has_visual_spec(scene):
+            st_label = esc(VC_TECH_STAMPS.get(scene["visual"]["type"], "TECH"))
+        else:
+            st_label = esc(pal["stamp_words"].get(tpl, "FACT"))
         stamp_html = f'<div class="stamp" id="st-{sid}">{st_label}</div>'
+
+    if has_visual_spec(scene):
+        vis_html = render_visual_html(scene, dark_surface=(is_dark_twist or not is_light_style))
+        vtype = scene["visual"]["type"]
+        hl_sz = "hl-hero" if vtype in ("recap_table",) else "hl-mid vc-hl-tight"
+        sub_html = f'<div class="sub-note vc-sub-tight">{subtext}</div>' if (subtext and vtype != "recap_table") else ""
+        body = f"""
+          <div class="eyebrow-tag{' twist-tag' if tpl == 'reveal_twist' else ''}">{eyebrow}</div>
+          <div class="{hl_cls} {hl_sz}">
+            {f'<div class="hl-shadow">{headline}</div>' if shadow_on else ''}
+            <div class="hl-main">{headline}</div>
+          </div>
+          {vis_html}
+          {sub_html}
+          {stamp_html}
+        """
+        return f'<div class="{sc_cls} has-vc" id="sc-{sid}" data-tpl="{esc(tpl)}" style="opacity:0;">{body}</div>'
 
     if tpl == "hook_impact":
         body = f"""
@@ -552,7 +581,43 @@ def build_styled_project(timeline: dict, project_dir: Path, cfg: dict, style_slu
     --cap-text: {pal['cap_text']};
     --cap-accent: {pal['cap_accent']};
     --cap-active: {pal['cap_active']};
+    --vc-surface: {'#FFF9EC' if style_slug == 'halftone-dossier' else pal['card_bg']};
+    --vc-node-bg: {'#FFFDF7' if style_slug in ('halftone-dossier', 'whiteboard') else ('#FFFFFF' if style_slug == 'swiss-motion' else ('#F5EDD8' if style_slug == 'vintage-collage' else 'rgba(15, 29, 48, 0.90)'))};
+    --vc-ink: {pal['ink']};
+    --vc-muted: {'#475569' if is_light_base else '#94A3B8'};
+    --vc-border: {pal['ink'] if is_light_base else pal['primary']};
+    --vc-border-soft: {'rgba(20, 33, 61, 0.22)' if is_light_base else 'rgba(148, 163, 184, 0.28)'};
+    --vc-border-w: {max(2, pal['border_w'] - 2)}px;
+    --vc-accent: {pal['primary']};
+    --vc-accent-ink: {'#FFFFFF' if is_light_base else '#061220'};
+    --vc-th-bg: {'rgba(20, 33, 61, 0.08)' if is_light_base else 'rgba(56, 189, 248, 0.14)'};
+    --vc-code-bg: {'#14213D' if style_slug == 'halftone-dossier' else ('#1E293B' if is_light_base else '#09111E')};
+    --vc-code-ink: #F1F5F9;
+    --vc-font-mono: {pal['mono_font']};
+    --vc-font-sans: {pal['body_font']};
+    --vc-radius: {pal['card_radius']}px;
+    --vc-shadow: {shadow_css if pal['shadow_offset'] > 0 else '0 14px 36px rgba(0,0,0,0.32)'};
   }}
+  .scene-node.dark-invert {{
+    --vc-surface: rgba(15, 25, 44, 0.94);
+    --vc-node-bg: rgba(23, 36, 62, 0.96);
+    --vc-ink: {pal['ink_alt']};
+    --vc-muted: #CBD5E1;
+    --vc-border: {pal['secondary']};
+    --vc-border-soft: rgba(244, 236, 218, 0.24);
+    --vc-accent: {pal['secondary']};
+    --vc-accent-ink: #0F172A;
+    --vc-th-bg: rgba(245, 183, 0, 0.15);
+    --vc-code-bg: #0B1222;
+  }}
+  .scene-node.has-vc {{
+    padding: 195px 56px 395px 56px;
+    gap: 28px;
+    justify-content: center;
+  }}
+  .vc-hl-tight {{ font-size: 62px !important; line-height: 1.06 !important; }}
+  .vc-sub-tight {{ font-size: 27px !important; line-height: 1.25 !important; opacity: 0.92; }}
+{vc_css()}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1080px; height: 1920px; overflow: hidden;
@@ -996,11 +1061,12 @@ function drawGrain(t) {{
   const gc = document.getElementById('grain-canvas');
   const ctx = gc.getContext('2d');
   ctx.clearRect(0, 0, W, H);
-  const rng = mulberry(9001 + Math.floor(t * 15) * 73);
-  ctx.fillStyle = 'rgba(244,236,218,0.45)';
-  for (let i = 0; i < 110; i++) ctx.fillRect(rng()*W, rng()*H, 2.5, 2.5);
-  ctx.fillStyle = 'rgba(20,33,61,0.18)';
-  for (let i = 0; i < 50; i++) ctx.fillRect(rng()*W, rng()*H, 2, 2);
+  // Subtle archival speckle updated at 1 Hz (keeps warm print feel without bloating H.264 bitrate)
+  const rng = mulberry(9001 + Math.floor(t * 1) * 73);
+  ctx.fillStyle = 'rgba(244,236,218,0.28)';
+  for (let i = 0; i < 42; i++) ctx.fillRect(rng()*W, rng()*H, 2, 2);
+  ctx.fillStyle = 'rgba(20,33,61,0.12)';
+  for (let i = 0; i < 24; i++) ctx.fillRect(rng()*W, rng()*H, 2, 2);
 }}
 
 function renderCaption(t) {{
@@ -1109,10 +1175,15 @@ window.render = function(t) {{
   document.getElementById('camera').style.transform = `translate(${{sx.toFixed(1)}}px, ${{sy.toFixed(1)}}px) scale(${{camPush.toFixed(4)}})`;
   document.getElementById('flash').style.opacity = flash.toFixed(3);
 
+  // Beat-synced script-driven visual components (code_block, pipeline_flow, decision_matrix, etc.)
+  if (typeof window.vcAnimate === 'function') window.vcAnimate(sc.id, st, scLen);
+
   renderCaption(t);
   drawWipe(t);
   drawGrain(t);
 }};
+
+{vc_animate_js()}
 
 window.READY = false;
 document.fonts.ready.then(() => {{

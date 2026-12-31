@@ -29,6 +29,13 @@ ASSETS_DIR = ROOT / "assets"
 
 TECH_HYBRID_STYLE = "tech-hybrid-reel"
 
+from visual_components import (
+    has_visual_spec,
+    render_visual_html,
+    vc_animate_js,
+    vc_css,
+)
+
 ACCENT_CYCLE = [
     "#818CF8",  # Periwinkle Blue (gateway / routing / SQL / architecture)
     "#FACC15",  # Warm Amber Gold (hook / cache / RAM / speed)
@@ -117,12 +124,29 @@ def _build_diagram_html(sc: dict, idx: int, accent: str, recap_rows: list[dict],
     tpl = sc.get("template", "fact_card")
     title = esc(_short_title(sc.get("headline", ""), 4))
     sub = esc(str(sc.get("eyebrow", "KEY MECHANISM")).upper()[:34])
-    subtext = esc(_clean_label(sc.get("subtext", ""), 58))
+    subtext = esc(_clean_label(sc.get("subtext", ""), 80))
 
     title_block = (
         f'<div class="card-title" style="color:{accent};text-shadow:0 0 38px {accent}55;">{title}</div>'
         f'<div class="card-sub">{sub}</div>'
     )
+
+    if has_visual_spec(sc):
+        vtype = sc["visual"]["type"]
+        vis_html = render_visual_html(sc, dark_surface=True)
+        sub_row = (
+            f'<div style="position:absolute;left:70px;right:70px;top:1244px;text-align:center;'
+            f'font-family:JBMono,monospace;font-size:23px;color:rgba(226,232,240,0.82);">{subtext}</div>'
+            if (subtext and vtype != "recap_table") else ""
+        )
+        return f"""
+        <div class="card-screen" id="diag-{sid}">
+          {title_block}
+          <div style="position:absolute;left:62px;right:62px;top:548px;--vc-accent:{accent};--vc-border:{accent};--vc-surface:rgba(19,19,38,0.95);--vc-node-bg:rgba(24,24,48,0.96);--vc-ink:#FFFFFF;--vc-muted:#CBD5E1;--vc-border-soft:rgba(148,163,184,0.28);--vc-code-bg:#0A0F1F;--vc-accent-ink:#0C0B19;--vc-th-bg:rgba(99,102,241,0.18);--vc-radius:20px;--vc-border-w:3px;--vc-font-mono:JBMono,monospace;--vc-font-sans:Poppins,sans-serif;">
+            {vis_html}
+          </div>
+          {sub_row}
+        </div>"""
 
     if tpl == "hook_impact":
         # Sleek Hero Architecture Card (replaces old toy 3D mascot — crisp senior-engineer look!)
@@ -425,6 +449,7 @@ def build_tech_hybrid_project(timeline: dict, project_dir: Path, cfg: dict | Non
   #sub-line {{ font-weight: 800; font-size: 50px; line-height: 1.18; text-shadow: 0 4px 18px rgba(0,0,0,0.68); }}
   .sw-on {{ color: #FFFFFF; }} .sw-off {{ color: rgba(148,158,180,0.52); }}
   #end-fade {{ position: absolute; inset: 0; background: #0C0B19; opacity: 0; z-index: 50; }}
+{vc_css()}
 </style>
 </head>
 <body>
@@ -526,11 +551,14 @@ window.render = function(t) {{
     }});
   }}
 
+  if (typeof window.vcAnimate === "function") window.vcAnimate(sc.id, lt, sd);
+
   const ch = D.chunks.find(c => t >= c.start && t <= c.end);
   subLine.innerHTML = ch ? ch.words.map(w => `<span class="${{t >= w.start ? 'sw-on' : 'sw-off'}}">${{w.word}}</span>`).join(" ") : "";
   const tf = D.total_dur - 0.65;
   endFade.style.opacity = t > tf ? c01((t - tf) / 0.6).toFixed(3) : "0";
 }};
+{vc_animate_js()}
 window.renderAt = window.render;
 document.fonts.ready.then(() => {{ window.render(0); window.READY = true; }});
 </script>
