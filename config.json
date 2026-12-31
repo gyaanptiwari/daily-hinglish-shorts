@@ -1,10 +1,28 @@
 {
   "channel_name": "",
   "channel_handle": "",
-  "niche": "Interesting facts, science, history & mind-blowing mysteries",
-  "language": "Hinglish (Romanized Hindi + natural English terms)",
-  "target_duration_sec": [45, 60],
-  "scene_count": [6, 8],
+  "niche": "Technology education & explainers: AI/GenAI, Databases & SQL, Software Engineering, Data Engineering, Data Science & ML, Microsoft Fabric, Databricks, Cloud & Distributed Systems, Data Architecture & Analytics, Emerging Tech",
+  "domains": [
+    "Artificial Intelligence & Generative AI",
+    "Database Management & SQL",
+    "Software Engineering",
+    "Data Engineering",
+    "Data Science & Machine Learning",
+    "Microsoft Fabric",
+    "Databricks",
+    "Cloud Computing & Distributed Systems",
+    "Data Architecture & Analytics",
+    "Emerging Technology Concepts"
+  ],
+  "language": "Hinglish (Natural conversational Hindi + English tech terms)",
+  "target_duration_sec": [60, 90],
+  "target_word_count": [130, 190],
+  "scene_count": [7, 8],
+  "allow_natural_cta": true,
+  "daily_slots": {
+    "morning": { "time_ist": "01:00 AM IST", "cron_utc": "30 19 * * *", "role": "Fundamental / Concept / Evergreen" },
+    "afternoon": { "time_ist": "01:00 PM IST", "cron_utc": "30 7 * * *", "role": "Advanced / Comparison / Practical / Trending" }
+  },
   "video": {
     "width": 1080,
     "height": 1920,
@@ -12,17 +30,17 @@
     "quality": "high",
     "style": "rotate",
     "style_rotation": [
-      "halftone-dossier",
+      "tech-hybrid-reel",
+      "blueprint",
       "dark-documentary",
       "swiss-motion",
-      "vintage-collage",
-      "blueprint",
+      "halftone-dossier",
       "whiteboard",
-      "neon-glass",
-      "tech-hybrid-reel"
+      "vintage-collage",
+      "neon-glass"
     ],
     "tech_hybrid_auto_prefer": true,
-    "mythic_auto_prefer": true,
+    "mythic_auto_prefer": false,
     "mythic_image_model": "gemini-3.1-flash-image",
     "mythic_quota_note": "Gemini Image API free tier returns HTTP 429 (quota=0). Enable paid billing in Google AI Studio or pass --plates-dir; otherwise pipeline falls back to dark-documentary."
   },
@@ -30,7 +48,7 @@
     "engine": "gemini",
     "gemini_model": "gemini-3.8-flash-tts",
     "gemini_voice": "Charon",
-    "gemini_style": "warm, energetic, natural young Indian male YouTube Shorts storyteller, conversational Hinglish, human rhythm and curiosity",
+    "gemini_style": "knowledgeable, warm, confident Indian tech educator explaining concepts simply in natural conversational Hinglish, clear rhythm and curiosity, never robotic",
     "voice": "hi-IN-MadhurNeural",
     "fallback_voice": "en-IN-PrabhatNeural",
     "rate": "+2%",
@@ -42,14 +60,16 @@
     "whisper_model": "base",
     "scene_pad_after_sec": 0.14,
     "hook_lead_in_sec": 0.06,
-    "outro_hold_sec": 0.28,
-    "bgm_volume": 0.10,
-    "sfx_volume": 0.30,
+    "outro_hold_sec": 0.35,
+    "bgm_volume": 0.045,
+    "sfx_volume": 0.24,
     "target_lufs": -14.0
   },
   "llm": {
     "provider": "auto",
     "gemini_model": "gemini-3.5-flash-lite",
-    "openai_model": "gpt-4o-mini"
+    "openai_model": "gpt-4o-mini",
+    "enable_search_grounding": true,
+    "dedup_max_retries": 3
   }
 }

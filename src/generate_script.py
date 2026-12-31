@@ -1,8 +1,18 @@
-"""Generate daily scene-wise Hinglish Shorts scripts using Gemini or OpenAI API.
+"""Generate daily scene-wise Hinglish Tech Explainer Shorts scripts using Gemini or OpenAI API.
 
-Reads config.json and history.json (to avoid repeating topics), requests a strictly
-structured 6-8 scene (~45-60s) JSON script about interesting facts, science, or history,
-validates it, and writes it to scripts/YYYY-MM-DD_<slug>.json.
+Upgraded for the Elite Technology Content Strategist & Creative Director spec:
+  - 10 primary tech domains (AI/GenAI, Databases & SQL, Software Eng, Data Eng, Data Science/ML,
+    Microsoft Fabric, Databricks, Cloud & Distributed Systems, Data Architecture, Emerging Tech)
+  - 2 split daily slots: morning (01:00 AM IST, fundamental/evergreen) & afternoon (01:00 PM IST,
+    advanced/comparison/practical/trending) with complementary pairing against same-day history
+  - 60–90s duration target (~130–190 spoken Hinglish words across 7–8 scenes)
+  - 7 creative styles (avoiding repeating Slot 1's style in Slot 2)
+  - Natural brand-free CTAs allowed (NO channel name or handle!)
+  - Strict 8-dimension duplication gate (PASS / REVIEW / REJECT) with optional real Gemini
+    embedding cosine similarity (never fabricates scores) and retry loop
+  - Optional Gemini Google Search grounding to collect real verified source URLs
+  - Full A–J production package metadata written to scripts/YYYY-MM-DD_<slot>_<slug>.json
+    and logged in enriched history.json
 """
 
 from __future__ import annotations
@@ -10,17 +20,25 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
+from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config.json"
 HISTORY_PATH = ROOT / "history.json"
 SCRIPTS_DIR = ROOT / "scripts"
+CONTENT_DB_DIR = ROOT / "content_db"
+BACKLOG_PATH = CONTENT_DB_DIR / "topic_backlog.json"
+PERF_LOG_PATH = CONTENT_DB_DIR / "performance_log.json"
+
+IST_TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 ALLOWED_TEMPLATES = {
     "hook_impact",
@@ -49,62 +67,182 @@ ALLOWED_ICONS = {
     "book",
     "heart",
 }
-ALLOWED_CATEGORIES = {"science", "history", "space", "mystery"}
+ALLOWED_CATEGORIES = {
+    "tech",
+    "ai",
+    "database",
+    "software",
+    "data",
+    "ml",
+    "fabric",
+    "databricks",
+    "cloud",
+    "architecture",
+    "emerging",
+    "science",
+    "history",
+    "space",
+    "mystery",
+}
+PRIMARY_DOMAINS = [
+    "Artificial Intelligence & Generative AI",
+    "Database Management & SQL",
+    "Software Engineering",
+    "Data Engineering",
+    "Data Science & Machine Learning",
+    "Microsoft Fabric",
+    "Databricks",
+    "Cloud Computing & Distributed Systems",
+    "Data Architecture & Analytics",
+    "Emerging Technology Concepts",
+]
+ALLOWED_CREATIVE_STYLES = [
+    "STORYTELLING",
+    "CINEMATIC",
+    "EDUCATIONAL",
+    "MYTH-BUSTING",
+    "COMPARISON",
+    "PROBLEM-SOLUTION",
+    "ANALOGY-BASED",
+]
+ALLOWED_LEVELS = {"beginner", "intermediate", "advanced", "all"}
 ALLOWED_BGM = {"wonder", "mystery", "cosmos"}
 ALLOWED_SFX = {"impact", "whoosh", "pop", "chime", "none"}
 
-SYSTEM_PROMPT = """You are an elite viral YouTube Shorts / Instagram Reels scriptwriter specializing in
-mind-blowing facts, science, space, and forgotten history — written in natural, energetic Hinglish
-(Romanized Hindi mixed naturally with English keywords, the way top Indian creators like Dhruv Rathee,
-GetsetflySCIENCE, and FactTechz speak).
+STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "in", "on", "of", "to", "for", "with", "and",
+    "or", "vs", "what", "why", "how", "when", "who", "this", "that", "it", "be", "by", "as",
+    "at", "from", "your", "you", "we", "our", "not", "do", "does", "can", "will", "into",
+    "mein", "hai", "hain", "ka", "ki", "ke", "ko", "se", "aur", "ya", "kya", "kyun", "kaise",
+    "yeh", "ye", "woh", "wo", "aap", "aapka", "aapki", "ek", "nahi", "bhi", "toh", "par", "pe",
+    "ho", "hota", "hoti", "kar", "karte", "karna", "karke", "jaante", "sakta", "sakti",
+}
 
-OUTPUT RULES:
+GROUNDING_DOMAINS = {
+    "Artificial Intelligence & Generative AI",
+    "Microsoft Fabric",
+    "Databricks",
+    "Cloud Computing & Distributed Systems",
+    "Emerging Technology Concepts",
+}
+
+SYSTEM_PROMPT = """You are an ELITE TECHNOLOGY CONTENT STRATEGIST & CREATIVE DIRECTOR with 10+ years of
+experience in technology education, short-form scriptwriting, and technical communication.
+
+Your job is to produce ONE original, technically accurate, memorable short-form technology explainer
+(YouTube Shorts / Instagram Reels) in natural conversational Hinglish.
+
+PRIORITY ORDER:
+TECHNICAL ACCURACY > ORIGINALITY > CLARITY > AUDIENCE RETENTION > ENTERTAINMENT
+
+PRIMARY DOMAINS (pick exactly one):
+""" + "\n".join(f"- {d}" for d in PRIMARY_DOMAINS) + """
+
+AUDIENCE:
+Mixed Indian tech audience: beginners, students, IT pros, data analysts, data engineers, developers,
+and experienced engineers. Explain clearly without dumbing down the core engineering truth.
+
+LANGUAGE RULES (Natural Hinglish):
+- Conversational Romanized Indian Hindi mixed naturally with English technical terms.
+- Keep ALL technical terms in English (e.g., Data Lake, Query Optimizer, Delta Log, Vector DB, RAG,
+  Cache-Aside, OneLake, Direct Lake, API, Latency). Never force awkward Hindi translations.
+- Avoid Devanagari script so captions stay crisp Roman Hinglish.
+- Avoid overly formal Hindi and avoid unnecessary jargon when a simple analogy clarifies better.
+- Sound like a knowledgeable Indian tech creator talking naturally to a peer.
+
+OUTPUT & TIMING RULES:
 1. Return ONLY a single valid JSON object (no markdown fences, no commentary).
-2. Target spoken duration: 45–58 seconds total (about 125–155 spoken words across ALL scenes combined).
-3. Structure: 7 scenes (allowed: 6 to 8 scenes):
-   - Scene 1: `hook_impact` (must stop the scroll in the first 3 seconds with a bold curiosity gap!)
-   - Middle scenes: mix of `fact_card`, `big_stat`, `timeline_year`, `split_compare`, `reveal_twist` (never repeat the same template twice in a row!).
-   - Final scene: `cta_outro` — make it a VERY brief, clean closing visual (4–8 spoken words max, ~1.5–2 seconds): just one crisp final thought/punchline. Do NOT mention any channel name/handle, and do NOT ask viewers to like, follow, subscribe, share, or comment.
-4. Narration (`narration`):
-   - Smooth, conversational Romanized Hinglish (avoid Devanagari script so captions stay crisp Roman Hinglish).
-   - Keep sentences short, punchy, and conversational — write as if speaking to a friend on camera!
-   - Use natural pauses (`...` or commas) before big twists or shocking numbers so the voice sounds genuinely human, never like reading a textbook.
-   - Write numbers clearly (e.g., "20 lakh saal", "1911 mein", "minus 17 degree").
-   - Target slightly richer storytelling (145–170 words total) so Shorts hit the 45–56s sweet spot.
-   - NEVER mention any channel name or say "like", "follow", "subscribe", "share", or "comment" anywhere in the narration or on-screen text.
-   - Every fact MUST be scientifically or historically accurate. Do NOT exaggerate fake myths.
-5. Visual metadata:
-   - `eyebrow`: 2–4 uppercase words (e.g., "ANTARCTICA MYSTERY", "1911 DISCOVERY").
-   - `headline`: 3–6 bold punchy words (fits cleanly on 1–2 lines at large mobile font size).
+2. Target duration: 60–90 seconds total (~130–190 spoken Hinglish words across ALL scenes combined).
+3. Scene structure: 7–8 scenes (accepted 5–9):
+   - Scene 1 (0–3s): `hook_impact` — powerful curiosity gap, common mistake, or bold comparison.
+   - Middle scenes (3–75s): context -> core explanation (real-world analogy/example) -> practical value.
+     Mix `fact_card`, `big_stat`, `timeline_year`, `split_compare`, `reveal_twist` (never repeat the
+     same template twice in a row; cap `impact` SFX to <= 2 beats and `reveal_twist` to <= 1–2 beats).
+   - Final scene (last 5–10s): `cta_outro` — ONE crisp memorable takeaway + ONE natural brand-free CTA.
+     ALLOWED CTAs (rotate naturally, do NOT use the exact same CTA every time):
+       - "Follow for more tech explainers."
+       - "Save this for your next interview."
+       - "Comment which concept I should explain next."
+     STRICT BRAND RULE: Do NOT mention ANY channel name or handle (NO "Kissa & Vigyan", NO "@...").
+4. Visual metadata per scene:
+   - `eyebrow`: 2–4 uppercase words (e.g., "MICROSOFT FABRIC", "SQL INTERNALS").
+   - `headline`: 3–6 bold punchy words (fits cleanly on 1–2 lines on mobile).
    - `subtext`: concise 1-line supporting detail (max 11 words).
-   - `accent_words`: 1–3 key words from that scene's narration to pop in highlight color inside captions.
+   - `accent_words`: 1–3 key words from that scene's narration to highlight in captions.
    - `icon`: choose from """ + str(sorted(ALLOWED_ICONS)) + """.
-   - Template-specific optional fields:
-     - `big_stat`: `stat_value` (numeric string or number like "20" or "400"), `stat_suffix` (e.g., "LAKH SAAL", "°C", "KM/H", "%"), `stat_label` (short label).
-     - `timeline_year`: `year` (e.g., "1911"), `event_label` (2–4 words).
+   - `visual_direction`: short visual/animation note (diagram, flow, camera move, transition).
+   - `camera_movement`: e.g., "steady zoom-in", "pan left-to-right", "locked crisp hold".
+   - `transition`: e.g., "clean cut", "swipe slide", "node highlight reveal".
+   - Template-specific fields:
+     - `big_stat`: `stat_value` (numeric/short), `stat_suffix`, `stat_label`.
+     - `timeline_year`: `year` (or milestone tag like "STEP 1" / "2023"), `event_label` (2–4 words).
      - `split_compare`: `left_title`, `left_value`, `right_title`, `right_value`.
-     - `fact_card`: `badge` (e.g., "SCIENCE FACT"), `bullets` (array of 2 short punchy items, max 6 words each).
-6. Allowed values:
+     - `fact_card`: `badge`, `bullets` (array of 2 concise items, max 6 words each).
+5. Technical integrity:
+   - NEVER invent product capabilities, benchmarks, release dates, statistics, or URLs.
+   - Only include URLs in `source_urls` if supplied in the RESEARCH BRIEF below; otherwise leave `[]`.
+   - Use established architectural facts and clearly distinguish trade-offs.
+6. Allowed enum values:
+   - `creative_style`: """ + str(ALLOWED_CREATIVE_STYLES) + """
    - `category`: """ + str(sorted(ALLOWED_CATEGORIES)) + """
+   - `audience_level`: ["beginner", "intermediate", "advanced", "all"]
    - `bgm`: """ + str(sorted(ALLOWED_BGM)) + """
    - `template`: """ + str(sorted(ALLOWED_TEMPLATES)) + """
-   - `sfx`: """ + str(sorted(ALLOWED_SFX)) + """ (use `impact` on hook/twist, `whoosh` on regular cuts, `pop` on big_stat, `chime` on cta_outro).
+   - `sfx`: """ + str(sorted(ALLOWED_SFX)) + """
 
 JSON SCHEMA:
 {
-  "title": "Scroll-stopping viral Hinglish title (max 70 chars, curiosity gap)",
+  "title": "Primary catchy Hinglish title (max 70 chars)",
   "alt_titles": [
-    "Alternative punchy A/B title 1 (max 70 chars)",
-    "Alternative punchy A/B title 2 (max 70 chars)"
+    "Alternative title option 2 (max 70 chars)",
+    "Alternative title option 3 (max 70 chars)"
   ],
   "slug": "short-kebab-case-slug",
-  "category": "science|history|space|mystery",
+  "domain": "Exact domain from PRIMARY DOMAINS list",
+  "category": "ai|database|software|data|ml|fabric|databricks|cloud|architecture|emerging|tech",
+  "audience_level": "beginner|intermediate|advanced|all",
+  "creative_style": "STORYTELLING|CINEMATIC|EDUCATIONAL|MYTH-BUSTING|COMPARISON|PROBLEM-SOLUTION|ANALOGY-BASED",
+  "core_concept": "Precise 5-10 word technical concept name",
+  "learning_objective": "One sentence: what viewer will clearly understand",
+  "storytelling_angle": "How the concept is framed (e.g., debugging a slow query)",
+  "analogy_or_example": "Main real-world analogy or concrete technical example used",
+  "key_terms": ["Term 1", "Term 2", "Term 3", "Term 4"],
+  "main_takeaway": "One memorable takeaway sentence",
+  "hook_line": "Exact opening spoken line (0-3s)",
+  "cta_text": "Short brand-free CTA (max 8 words, e.g. Save this for your next interview)",
   "bgm": "wonder|mystery|cosmos",
-  "episode_tag": "DAILY FACT #01",
-  "description": "2-3 line SEO-friendly Hinglish description: hook line and factual takeaway (do NOT mention any channel name or ask to like/follow/subscribe).",
-  "hashtags": ["#shorts", "#viralshorts", "#youtubeshorts", "#hindifacts", "#factsinhindi", "#hinglish", "#sciencefacts", "#amazingfacts", "#mindblowing", "#dailyfacts", "#didyouknow", "#topicSpecific1", "#topicSpecific2"],
-  "pinned_comment": "Short thought-provoking Hinglish question about the topic (no follow/like/subscribe requests)",
-  "keywords": ["keyword 1", "keyword 2", "keyword 3", "hindi facts", "science shorts"],
+  "episode_tag": "TECH EXPLAINER #06",
+  "estimated_duration_sec": 72,
+  "description": "2-3 line SEO-friendly Hinglish caption with hook & practical takeaway (NO channel name).",
+  "hashtags": ["#techshorts", "#dataengineering", "#hinglish", "#softwareengineering", "...10-14 relevant tags"],
+  "pinned_comment": "Short technical question inviting viewers to share experience or next topic (NO channel name).",
+  "keywords": ["search keyword 1", "search keyword 2", "keyword 3"],
+  "visual_direction": {
+    "mood": "Crisp dark-grid technical blueprint",
+    "color_palette": "Midnight #0C0B19 with cyan/blue/amber/emerald concept accents",
+    "lighting": "High-contrast flat luminous diagram glow",
+    "typography": "Bold display sans + monospace technical tags",
+    "motion_graphics": "Animated node flows, metric comparisons, progressive captions, recap table"
+  },
+  "sound_design": {
+    "music_mood": "Subtle ambient electronic bed (low volume 0.045)",
+    "sfx_plan": "Restrained impact on hook/twist, light whoosh on cuts, soft chime on recap",
+    "music_intensity": "Very low under clear voiceover (-14 LUFS master)"
+  },
+  "thumbnail_concept": {
+    "main_visual": "High-contrast central architecture comparison or bottleneck visual",
+    "headline": "Max 5 punchy words",
+    "composition": "Center hero graphic, dark midnight grid, clean margins",
+    "color_direction": "Dark slate background with bright cyan/amber contrast",
+    "curiosity_element": "Visual gap, warning indicator, or unexpected comparison arrow"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
   "scenes": [
     {
       "id": 1,
@@ -112,10 +250,13 @@ JSON SCHEMA:
       "eyebrow": "SHORT TAG",
       "headline": "Bold Headline Here",
       "subtext": "Crisp supporting phrase",
-      "narration": "Natural spoken Hinglish sentence(s).",
-      "icon": "flame",
+      "narration": "Natural spoken Hinglish narration.",
+      "icon": "bolt",
       "sfx": "impact",
-      "accent_words": ["keyword1", "keyword2"]
+      "accent_words": ["keyword1", "keyword2"],
+      "visual_direction": "Crisp diagram animation note",
+      "camera_movement": "steady push-in",
+      "transition": "clean cut"
     }
   ]
 }"""
@@ -132,9 +273,309 @@ def save_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def call_gemini(prompt: str, api_key: str, model: str) -> str:
-    import time
+def ist_today_str() -> str:
+    return dt.datetime.now(IST_TZ).date().isoformat()
 
+
+def resolve_slot(slot: str = "auto") -> str:
+    if slot in ("morning", "afternoon"):
+        return slot
+    utc_hour = dt.datetime.now(dt.timezone.utc).hour
+    # 1:00 AM IST = 19:30 UTC; 1:00 PM IST = 07:30 UTC
+    if utc_hour >= 14 or utc_hour < 2:
+        return "morning"
+    return "afternoon"
+
+
+def _tokenize(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", str(text or "").lower())
+    return {w for w in words if len(w) > 1 and w not in STOPWORDS}
+
+
+def _jaccard(a: str, b: str) -> float:
+    ta, tb = _tokenize(a), _tokenize(b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / len(ta | tb)
+
+
+def _pair_sim(a: str, b: str) -> float:
+    sa, sb = str(a or "").strip().lower(), str(b or "").strip().lower()
+    if not sa or not sb:
+        return 0.0
+    jac = _jaccard(sa, sb)
+    seq = SequenceMatcher(None, sa, sb).ratio()
+    return max(jac, 0.55 * jac + 0.45 * seq)
+
+
+def _cosine(v1: list[float], v2: list[float]) -> float:
+    if not v1 or not v2 or len(v1) != len(v2):
+        return 0.0
+    dot = sum(a * b for a, b in zip(v1, v2))
+    n1 = math.sqrt(sum(a * a for a in v1))
+    n2 = math.sqrt(sum(b * b for b in v2))
+    if n1 == 0 or n2 == 0:
+        return 0.0
+    return dot / (n1 * n2)
+
+
+def _gemini_embed(texts: list[str], api_key: str) -> list[list[float]] | None:
+    """Real Gemini embeddings if available; returns None silently on quota/network errors."""
+    if not api_key or not texts:
+        return None
+    for emb_model in ("gemini-embedding-001", "text-embedding-004"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{emb_model}:batchEmbedContents"
+        payload = {
+            "requests": [
+                {"model": f"models/{emb_model}", "content": {"parts": [{"text": t[:1000]}]}}
+                for t in texts
+            ]
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            embs = [item["values"] for item in data.get("embeddings", [])]
+            if len(embs) == len(texts):
+                return embs
+        except Exception:
+            continue
+    return None
+
+
+def audit_originality_8d(script: dict, history: list[dict], gemini_key: str = "") -> dict:
+    """Compare candidate script against history across all 8 required originality dimensions."""
+    if not history:
+        return {
+            "decision": "PASS",
+            "method": "lexical+sequence (empty history)",
+            "embedding_status": "skipped_empty_history",
+            "max_overall": 0.0,
+            "closest_title": "",
+            "dimensions": {
+                "topic": 0.0,
+                "core_concept": 0.0,
+                "learning_objective": 0.0,
+                "hook": 0.0,
+                "storytelling": 0.0,
+                "example_analogy": 0.0,
+                "technical_terms": 0.0,
+                "takeaway": 0.0,
+            },
+            "reasons": ["No prior history entries to conflict with."],
+        }
+
+    cand_topic = script.get("title", "")
+    cand_concept = script.get("core_concept", "") or cand_topic
+    cand_obj = script.get("learning_objective", "")
+    cand_hook = script.get("hook_line", "") or ((script.get("scenes") or [{}])[0].get("narration", ""))
+    cand_story = f"{script.get('creative_style', '')} {script.get('storytelling_angle', '')}"
+    cand_example = script.get("analogy_or_example", "")
+    cand_terms = " ".join(script.get("key_terms") or script.get("keywords") or [])
+    cand_takeaway = script.get("main_takeaway", "")
+
+    best_overall = -1.0
+    best_entry: dict | None = None
+    best_dims: dict[str, float] = {}
+
+    weights = {
+        "topic": 0.22,
+        "core_concept": 0.24,
+        "learning_objective": 0.14,
+        "hook": 0.10,
+        "storytelling": 0.06,
+        "example_analogy": 0.08,
+        "technical_terms": 0.08,
+        "takeaway": 0.08,
+    }
+
+    recent = history[-80:]
+    for item in recent:
+        h_topic = item.get("title", "")
+        h_concept = item.get("core_concept", "") or h_topic
+        h_obj = item.get("learning_objective", "")
+        h_hook = item.get("hook", "")
+        h_story = f"{item.get('creative_style', '')} {item.get('storytelling_angle', '')}"
+        h_example = item.get("analogy_or_example", "")
+        h_terms = " ".join(item.get("key_terms") or [])
+        h_takeaway = item.get("main_takeaway", "")
+
+        dims = {
+            "topic": round(_pair_sim(cand_topic, h_topic), 3),
+            "core_concept": round(_pair_sim(cand_concept, h_concept), 3),
+            "learning_objective": round(_pair_sim(cand_obj, h_obj), 3),
+            "hook": round(_pair_sim(cand_hook, h_hook), 3),
+            "storytelling": round(_pair_sim(cand_story, h_story), 3),
+            "example_analogy": round(_pair_sim(cand_example, h_example), 3),
+            "technical_terms": round(_jaccard(cand_terms, h_terms), 3),
+            "takeaway": round(_pair_sim(cand_takeaway, h_takeaway), 3),
+        }
+        # Weight only dimensions populated in history (avoid artificially diluting legacy entries)
+        active_w = 0.0
+        weighted_sum = 0.0
+        for k, w in weights.items():
+            h_val = {
+                "topic": h_topic,
+                "core_concept": h_concept,
+                "learning_objective": h_obj,
+                "hook": h_hook,
+                "storytelling": h_story.strip(),
+                "example_analogy": h_example,
+                "technical_terms": h_terms,
+                "takeaway": h_takeaway,
+            }[k]
+            if str(h_val).strip():
+                active_w += w
+                weighted_sum += w * dims[k]
+        overall = (weighted_sum / active_w) if active_w > 0 else 0.0
+        if overall > best_overall:
+            best_overall = overall
+            best_entry = item
+            best_dims = dims
+
+    emb_sim: float | None = None
+    emb_status = "unavailable"
+    if gemini_key:
+        cand_blob = f"Topic: {cand_topic}. Concept: {cand_concept}. Objective: {cand_obj}. Takeaway: {cand_takeaway}."
+        sample_hist = recent[-25:]
+        hist_blobs = [
+            f"Topic: {h.get('title', '')}. Concept: {h.get('core_concept', h.get('title', ''))}. "
+            f"Objective: {h.get('learning_objective', '')}. Takeaway: {h.get('main_takeaway', '')}."
+            for h in sample_hist
+        ]
+        vecs = _gemini_embed([cand_blob] + hist_blobs, gemini_key)
+        if vecs:
+            cand_vec = vecs[0]
+            sims = [_cosine(cand_vec, v) for v in vecs[1:]]
+            if sims:
+                max_idx = max(range(len(sims)), key=lambda i: sims[i])
+                emb_sim = round(sims[max_idx], 3)
+                emb_status = "gemini_embedding_cosine"
+                if emb_sim >= 0.86:
+                    best_entry = sample_hist[max_idx]
+        else:
+            emb_status = "unavailable (endpoint/quota)"
+
+    reasons: list[str] = []
+    decision = "PASS"
+    if (
+        best_dims.get("topic", 0) >= 0.62
+        or best_dims.get("core_concept", 0) >= 0.65
+        or best_overall >= 0.58
+        or (emb_sim is not None and emb_sim >= 0.86)
+    ):
+        decision = "REJECT"
+        reasons.append(f"High conceptual overlap with '{(best_entry or {}).get('title', '')}'")
+    elif (
+        best_dims.get("topic", 0) >= 0.44
+        or best_dims.get("core_concept", 0) >= 0.48
+        or best_dims.get("hook", 0) >= 0.60
+        or best_overall >= 0.44
+        or (emb_sim is not None and emb_sim >= 0.78)
+    ):
+        decision = "REVIEW"
+        reasons.append(f"Moderate overlap with '{(best_entry or {}).get('title', '')}'")
+    else:
+        reasons.append("Meaningfully distinct across topic, concept, hook, analogy, and takeaway.")
+
+    if emb_sim is not None:
+        reasons.append(f"Max embedding cosine similarity: {emb_sim:.3f}")
+    else:
+        reasons.append(f"Embedding check: {emb_status}")
+
+    return {
+        "decision": decision,
+        "method": "lexical+sequence+embedding" if emb_sim is not None else "lexical+sequence",
+        "embedding_status": emb_status,
+        "max_embedding_cosine": emb_sim,
+        "max_overall": round(max(0.0, best_overall), 3),
+        "closest_title": (best_entry or {}).get("title", ""),
+        "dimensions": best_dims,
+        "reasons": reasons,
+    }
+
+
+def search_grounding_with_gemini(query: str, api_key: str, model: str) -> dict:
+    """Attempt real Gemini Google Search grounding. Never fabricates URLs."""
+    if not api_key or not query.strip():
+        return {"grounded": False, "brief": "", "sources": [], "note": "No query or API key"}
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    prompt = (
+        f"Provide 4 concise, verified technical facts about: {query}\n"
+        "Prefer official documentation (Microsoft Learn, Databricks docs, PostgreSQL, Kubernetes, Anthropic/Google/OpenAI docs). "
+        "Keep it under 120 words. State only verified current facts."
+    )
+    payload = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "tools": [{"googleSearch": {}}],
+        "generationConfig": {"temperature": 0.2},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        cand = data["candidates"][0]
+        parts = cand.get("content", {}).get("parts", [])
+        brief = " ".join(p.get("text", "") for p in parts).strip()[:700]
+        chunks = cand.get("groundingMetadata", {}).get("groundingChunks", [])
+        sources: list[dict] = []
+        seen_urls: set[str] = set()
+        for ch in chunks:
+            web = ch.get("web") or {}
+            uri = str(web.get("uri", "")).strip()
+            title = str(web.get("title", "")).strip()
+            if uri.startswith("http") and uri not in seen_urls:
+                seen_urls.add(uri)
+                sources.append({"title": title or uri, "url": uri})
+        return {
+            "grounded": bool(sources),
+            "brief": brief,
+            "sources": sources[:6],
+            "note": f"Grounded via Gemini googleSearch ({len(sources)} source(s))" if sources else "No grounding sources returned",
+        }
+    except urllib.error.HTTPError as exc:
+        return {"grounded": False, "brief": "", "sources": [], "note": f"Search grounding unavailable (HTTP {exc.code})"}
+    except Exception as exc:
+        return {"grounded": False, "brief": "", "sources": [], "note": f"Search grounding skipped ({type(exc).__name__})"}
+
+
+def _pick_backlog_candidates(slot: str, history: list[dict]) -> tuple[list[dict], list[str]]:
+    backlog = load_json(BACKLOG_PATH, [])
+    planned = [b for b in backlog if b.get("status", "PLANNED") == "PLANNED"]
+    domain_counts = {d: 0 for d in PRIMARY_DOMAINS}
+    for h in history[-30:]:
+        dom = h.get("domain", "")
+        if dom in domain_counts:
+            domain_counts[dom] += 1
+    least_used_domains = sorted(PRIMARY_DOMAINS, key=lambda d: domain_counts.get(d, 0))
+
+    slot_matches = [b for b in planned if b.get("slot_fit") == slot]
+    pool = slot_matches if slot_matches else planned
+    pool.sort(key=lambda b: domain_counts.get(b.get("domain", ""), 0))
+    return pool[:3], least_used_domains[:4]
+
+
+def _performance_hint() -> str:
+    perf = load_json(PERF_LOG_PATH, [])
+    if not perf:
+        return ""
+    top = sorted(perf, key=lambda p: float(p.get("retention_pct", 0) or 0), reverse=True)[:3]
+    lines = [f"- {p.get('domain', '')} | {p.get('creative_style', '')} | retention={p.get('retention_pct', '')}%" for p in top]
+    return "\nPERFORMANCE LEARNING (top retention patterns, do NOT repeat topics):\n" + "\n".join(lines)
+
+
+def call_gemini(prompt: str, api_key: str, model: str) -> str:
     candidates = [model]
     for fb in ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite"):
         if fb not in candidates:
@@ -144,7 +585,7 @@ def call_gemini(prompt: str, api_key: str, model: str) -> str:
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.9,
+            "temperature": 0.85,
             "responseMimeType": "application/json",
         },
     }
@@ -187,7 +628,7 @@ def call_openai(prompt: str, api_key: str, model: str) -> str:
     url = "https://api.openai.com/v1/chat/completions"
     payload = {
         "model": model,
-        "temperature": 0.9,
+        "temperature": 0.85,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -218,39 +659,67 @@ def extract_json(raw: str) -> dict:
 
 def sanitize_slug(slug: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", slug.lower()).strip("-")
-    return slug[:48] or "daily-fact"
+    return slug[:48] or "tech-explainer"
 
 
 def validate_script(script: dict) -> dict:
     if not isinstance(script.get("scenes"), list) or not (5 <= len(script["scenes"]) <= 9):
-        raise ValueError(f"Expected 6-8 scenes (accepted 5-9), got {len(script.get('scenes', []))}")
-    script["slug"] = sanitize_slug(script.get("slug") or script.get("title", "daily-fact"))
+        raise ValueError(f"Expected 7-8 scenes (accepted 5-9), got {len(script.get('scenes', []))}")
+    script["slug"] = sanitize_slug(script.get("slug") or script.get("title", "tech-explainer"))
     if script.get("category") not in ALLOWED_CATEGORIES:
-        script["category"] = "science"
+        script["category"] = "tech"
+    if script.get("domain") not in PRIMARY_DOMAINS:
+        script.setdefault("domain", "Emerging Technology Concepts")
+    if script.get("creative_style") not in ALLOWED_CREATIVE_STYLES:
+        script["creative_style"] = "EDUCATIONAL"
+    if script.get("audience_level") not in ALLOWED_LEVELS:
+        script["audience_level"] = "all"
     if script.get("bgm") not in ALLOWED_BGM:
         script["bgm"] = "wonder"
+
+    # Strip any accidental legacy brand names from CTA/copy
+    cta = str(script.get("cta_text") or "Follow for more tech explainers").strip()
+    for bad in ("kissa & vigyan", "@kissavigyan", "@designreels", "@kaavadstories"):
+        cta = re.sub(re.escape(bad), "", cta, flags=re.IGNORECASE).strip()
+    script["cta_text"] = cta or "Follow for more tech explainers"
+
     for idx, scene in enumerate(script["scenes"], start=1):
         scene["id"] = idx
         if scene.get("template") not in ALLOWED_TEMPLATES:
             scene["template"] = "hook_impact" if idx == 1 else ("cta_outro" if idx == len(script["scenes"]) else "fact_card")
         if scene.get("icon") not in ALLOWED_ICONS:
-            scene["icon"] = "sparkles"
+            scene["icon"] = "bolt"
         if scene.get("sfx") not in ALLOWED_SFX:
             scene["sfx"] = "impact" if idx == 1 else ("chime" if idx == len(script["scenes"]) else "whoosh")
         if not scene.get("narration") or not scene["narration"].strip():
             raise ValueError(f"Scene {idx} is missing narration text")
-        scene.setdefault("eyebrow", script["category"].upper())
+        scene.setdefault("eyebrow", str(script.get("domain", script["category"])).upper()[:24])
         scene.setdefault("headline", scene["narration"][:40])
         scene.setdefault("subtext", "")
         scene.setdefault("accent_words", [])
+        if scene["template"] == "cta_outro":
+            scene.setdefault("cta_text", script["cta_text"])
+
+    script.setdefault("hook_line", script["scenes"][0].get("narration", ""))
+    script.setdefault("core_concept", script.get("title", ""))
+    script.setdefault("learning_objective", "")
+    script.setdefault("storytelling_angle", "")
+    script.setdefault("analogy_or_example", "")
+    script.setdefault("key_terms", script.get("keywords", []))
+    script.setdefault("main_takeaway", script["scenes"][-1].get("narration", ""))
+    script.setdefault("source_urls", [])
     return script
 
 
-def generate_script(topic: str | None = None, provider: str = "auto") -> Path:
+def generate_script(topic: str | None = None, provider: str = "auto", slot: str = "auto") -> Path:
     cfg = load_json(CONFIG_PATH, {})
     history = load_json(HISTORY_PATH, [])
+    active_slot = resolve_slot(slot)
+    today_ist = ist_today_str()
     episode_num = len(history) + 1
-    used_titles = [item.get("title", "") for item in history[-40:]]
+    llm_cfg = cfg.get("llm", {})
+    max_retries = max(1, int(llm_cfg.get("dedup_max_retries", 3)))
+    enable_grounding = bool(llm_cfg.get("enable_search_grounding", True))
 
     gemini_key = (
         os.environ.get("GEMINI_RAW_API_KEY", "").strip()
@@ -269,55 +738,168 @@ def generate_script(topic: str | None = None, provider: str = "auto") -> Path:
                 "in the environment to auto-generate daily scripts, or pass --script <path.json> to render an existing script."
             )
 
-    if topic:
-        topic_line = f"Create today's Short specifically about: {topic}"
-    else:
-        topic_line = (
-            "Pick ONE genuinely astonishing, lesser-known, 100% real fact from science, history, "
-            "nature, or space that makes viewers say 'Wait, really?!' and share it."
-        )
+    # Identify complementary slot partner already created today (IST)
+    same_day_other = [h for h in history if h.get("date") == today_ist and h.get("slot") != active_slot]
+    avoid_style = same_day_other[-1].get("creative_style") if same_day_other else ""
+    avoid_domain = same_day_other[-1].get("domain") if same_day_other else ""
 
-    avoid_block = ""
-    if used_titles:
-        avoid_block = "\nDO NOT repeat or overlap with these previously covered topics:\n- " + "\n- ".join(used_titles)
-
-    user_prompt = (
-        f"{topic_line}\n"
-        f"Today's date: {dt.date.today().isoformat()}\n"
-        f"Episode tag: DAILY FACT #{episode_num:02d}\n"
-        f"Target total word count: 130–155 words (for 48–58 seconds of voiceover).\n"
-        f"{avoid_block}"
+    slot_role = (
+        "SLOT 1 (MORNING, 01:00 AM IST): Fundamental concept, evergreen architecture, or clear beginner-to-intermediate mental model."
+        if active_slot == "morning"
+        else "SLOT 2 (AFTERNOON, 01:00 PM IST): Advanced concept, head-to-head comparison, practical production use case, or trending platform update — complementing Slot 1 without repeating it."
     )
 
-    llm_cfg = cfg.get("llm", {})
-    if provider == "gemini":
-        if not gemini_key:
-            raise RuntimeError("GOOGLE_API_KEY or GEMINI_API_KEY is not set.")
-        model = llm_cfg.get("gemini_model", "gemini-3.5-flash-lite")
-        print(f"Generating script with Gemini ({model})...")
-        raw = call_gemini(user_prompt, gemini_key, model)
-    elif provider == "openai":
-        if not openai_key:
-            raise RuntimeError("OPENAI_API_KEY is not set.")
-        model = llm_cfg.get("openai_model", "gpt-4o-mini")
-        print(f"Generating script with OpenAI ({model})...")
-        raw = call_openai(user_prompt, openai_key, model)
-    else:
-        raise ValueError(f"Unsupported provider: {provider}")
+    backlog_picks, least_used = _pick_backlog_candidates(active_slot, history)
+    backlog_text = ""
+    if not topic and backlog_picks:
+        backlog_text = "\nSUGGESTED PLANNED BACKLOG TOPICS (prefer one if fresh, or choose an equally strong original topic):\n" + "\n".join(
+            f"- [{b['id']}] ({b['domain']} | {b['level']}) {b['topic']} — Objective: {b['learning_objective']}"
+            for b in backlog_picks
+        )
 
-    script = validate_script(extract_json(raw))
-    script.setdefault("episode_tag", f"DAILY FACT #{episode_num:02d}")
+    # Optional Gemini Google Search grounding for trending/platform topics
+    grounding = {"grounded": False, "brief": "", "sources": [], "note": "Disabled"}
+    if enable_grounding and provider == "gemini":
+        g_query = topic or (
+            backlog_picks[0]["topic"]
+            if backlog_picks and backlog_picks[0].get("domain") in GROUNDING_DOMAINS
+            else ""
+        )
+        if g_query:
+            g_model = llm_cfg.get("gemini_model", "gemini-3.5-flash-lite")
+            print(f"Checking Gemini Search grounding for: {g_query[:65]}...")
+            grounding = search_grounding_with_gemini(g_query, gemini_key, g_model)
+            print(f"  Grounding: {grounding['note']}")
+
+    research_block = ""
+    if grounding.get("grounded"):
+        src_lines = "\n".join(f"- {s['title']}: {s['url']}" for s in grounding["sources"])
+        research_block = (
+            f"\nRESEARCH BRIEF (verified via Gemini Google Search — only cite URLs from this list):\n"
+            f"{grounding['brief']}\nSources:\n{src_lines}\n"
+        )
+    else:
+        research_block = "\nRESEARCH NOTE: No live search sources attached; stick strictly to well-established technical facts and set source_urls to [].\n"
+
+    used_entries = history[-40:]
+    avoid_lines = [
+        f"- {item.get('title', '')} | concept: {item.get('core_concept', '')}"
+        for item in used_entries
+        if item.get("title")
+    ]
+    avoid_block = ("\nDO NOT repeat, reword, or closely overlap with these previously covered topics:\n" + "\n".join(avoid_lines)) if avoid_lines else ""
+
+    pair_block = ""
+    if same_day_other:
+        p = same_day_other[-1]
+        pair_block = (
+            f"\nSAME-DAY COMPLEMENTARY PAIRING:\n"
+            f"Today's other slot already covers: '{p.get('title', '')}' (Domain: {p.get('domain', '')}, Style: {p.get('creative_style', '')}).\n"
+            f"Choose a DIFFERENT concept, preferably a DIFFERENT creative style (avoid '{avoid_style}'), and ideally a different angle or domain (avoid repeating '{avoid_domain}' unless presenting a clearly advanced follow-up).\n"
+        )
+
+    topic_line = (
+        f"Create today's Short specifically about: {topic}"
+        if topic
+        else f"Select ONE genuinely useful, accurate tech explainer topic. Least-covered domains right now: {', '.join(least_used)}."
+    )
+
+    perf_block = _performance_hint()
+    retry_feedback = ""
+    script: dict | None = None
+    audit: dict | None = None
+
+    for attempt in range(1, max_retries + 1):
+        user_prompt = (
+            f"{slot_role}\n"
+            f"{topic_line}\n"
+            f"Today's date (IST): {today_ist} | Slot: {active_slot.upper()}\n"
+            f"Episode tag: TECH EXPLAINER #{episode_num:02d}\n"
+            f"Target spoken length: 130–190 Hinglish words across 7–8 scenes (~60–90 seconds).\n"
+            f"{backlog_text}"
+            f"{research_block}"
+            f"{pair_block}"
+            f"{perf_block}"
+            f"{avoid_block}"
+            f"{retry_feedback}"
+        )
+
+        if provider == "gemini":
+            model = llm_cfg.get("gemini_model", "gemini-3.5-flash-lite")
+            print(f"Generating script with Gemini ({model}) [slot={active_slot}, attempt={attempt}/{max_retries}]...")
+            raw = call_gemini(user_prompt, gemini_key, model)
+        elif provider == "openai":
+            model = llm_cfg.get("openai_model", "gpt-4o-mini")
+            print(f"Generating script with OpenAI ({model}) [slot={active_slot}, attempt={attempt}/{max_retries}]...")
+            raw = call_openai(user_prompt, openai_key, model)
+        else:
+            raise ValueError(f"Unsupported provider: {provider}")
+
+        candidate = validate_script(extract_json(raw))
+
+        # Keep only verified grounding URLs (never trust fabricated URLs from LLM)
+        allowed_urls = {s["url"] for s in grounding.get("sources", [])}
+        candidate["source_urls"] = [
+            u for u in (candidate.get("source_urls") or [])
+            if isinstance(u, str) and u in allowed_urls
+        ]
+        if grounding.get("grounded") and not candidate["source_urls"]:
+            candidate["source_urls"] = [s["url"] for s in grounding["sources"][:3]]
+
+        audit = audit_originality_8d(candidate, history, gemini_key if provider == "gemini" else "")
+        print(
+            f"  8D Originality Audit: {audit['decision']} "
+            f"(max_overall={audit['max_overall']:.3f}, emb={audit['embedding_status']})"
+        )
+        script = candidate
+        if audit["decision"] == "PASS" or topic:
+            # If user explicitly forced --topic, keep it and record the audit status transparently
+            break
+        retry_feedback = (
+            f"\nPREVIOUS CANDIDATE REJECTED ({audit['decision']}): '{candidate['title']}' overlapped with "
+            f"'{audit['closest_title']}' ({'; '.join(audit['reasons'])}). Pick a COMPLETELY DIFFERENT topic, domain, hook, and analogy!\n"
+        )
+
+    assert script is not None and audit is not None
+    script.setdefault("episode_tag", f"TECH EXPLAINER #{episode_num:02d}")
+    script["slot"] = active_slot
+    script["date_ist"] = today_ist
     script["generated_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     script["generator"] = provider
+    script["duplication_audit"] = audit
+    script["grounding"] = {
+        "grounded": bool(grounding.get("grounded")),
+        "note": grounding.get("note", ""),
+        "sources": grounding.get("sources", []),
+    }
 
-    out_path = SCRIPTS_DIR / f"{dt.date.today().isoformat()}_{script['slug']}.json"
+    # Match backlog ID if topic matches one of the suggested backlog items
+    matched_backlog_id = ""
+    if backlog_picks:
+        best_b = max(backlog_picks, key=lambda b: _pair_sim(script["title"], b["topic"]))
+        if _pair_sim(script["title"], best_b["topic"]) >= 0.42:
+            matched_backlog_id = best_b["id"]
+    script["backlog_id"] = matched_backlog_id
+
+    out_path = SCRIPTS_DIR / f"{today_ist}_{active_slot}_{script['slug']}.json"
     save_json(out_path, script)
 
     history.append({
-        "date": dt.date.today().isoformat(),
+        "date": today_ist,
+        "slot": active_slot,
         "title": script["title"],
         "slug": script["slug"],
+        "domain": script["domain"],
         "category": script["category"],
+        "core_concept": script["core_concept"],
+        "learning_objective": script["learning_objective"],
+        "hook": script["hook_line"],
+        "creative_style": script["creative_style"],
+        "storytelling_angle": script["storytelling_angle"],
+        "analogy_or_example": script["analogy_or_example"],
+        "key_terms": script["key_terms"],
+        "main_takeaway": script["main_takeaway"],
+        "duplication_decision": audit["decision"],
         "script_path": str(out_path.relative_to(ROOT)),
     })
     save_json(HISTORY_PATH, history)
@@ -326,12 +908,13 @@ def generate_script(topic: str | None = None, provider: str = "auto") -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate a daily Hinglish Shorts script JSON.")
+    parser = argparse.ArgumentParser(description="Generate a daily Hinglish Tech Explainer Shorts script JSON.")
     parser.add_argument("--topic", help="Optional specific topic to write about.")
     parser.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
+    parser.add_argument("--slot", choices=["auto", "morning", "afternoon"], default="auto")
     args = parser.parse_args()
     try:
-        generate_script(topic=args.topic, provider=args.provider)
+        generate_script(topic=args.topic, provider=args.provider, slot=args.slot)
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")[:400]
         print(f"API HTTP error {exc.code}: {body}", file=sys.stderr)

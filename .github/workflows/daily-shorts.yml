@@ -1,28 +1,40 @@
-name: Daily Hinglish Short Generator
+name: Daily Hinglish Tech Short Generator
 
 on:
   schedule:
-    # Runs every day at 4:00 AM IST (22:30 UTC)
-    - cron: '30 22 * * *'
+    # Split 2x/day schedule (IST = UTC+5:30):
+    # Slot 1 (morning):   01:00 AM IST = 19:30 UTC (Fundamental / Concept / Evergreen)
+    - cron: '30 19 * * *'
+    # Slot 2 (afternoon): 01:00 PM IST = 07:30 UTC (Advanced / Comparison / Practical / Trending)
+    - cron: '30 7 * * *'
   workflow_dispatch:
     inputs:
+      slot:
+        description: 'Daily slot (auto detects morning 1 AM IST / afternoon 1 PM IST)'
+        type: choice
+        options:
+          - auto
+          - morning
+          - afternoon
+        required: false
+        default: 'auto'
       topic:
-        description: 'Optional custom topic (leave blank for auto-picked viral fact)'
+        description: 'Optional custom tech topic (leave blank for roadmap/auto pick)'
         required: false
         default: ''
       style:
-        description: 'Visual style (rotate picks a fresh style every day)'
+        description: 'Visual style (rotate auto-prefers pure dark-grid tech-hybrid-reel)'
         type: choice
         options:
           - rotate
-          - halftone-dossier
+          - tech-hybrid-reel
+          - blueprint
           - dark-documentary
           - swiss-motion
-          - vintage-collage
-          - blueprint
+          - halftone-dossier
           - whiteboard
+          - vintage-collage
           - neon-glass
-          - tech-hybrid-reel
           - mythic-cinema-reel
         required: false
         default: 'rotate'
@@ -45,7 +57,7 @@ on:
         required: false
         default: 'public'
       send_telegram:
-        description: 'Send video & Upload Kit notepad to Telegram (requires Telegram secrets)'
+        description: 'Send video, Upload Kit & Production Kit to Telegram (requires Telegram secrets)'
         type: boolean
         required: false
         default: true
@@ -88,14 +100,15 @@ jobs:
           npm install -g hyperframes --allow-scripts=esbuild
           hyperframes browser ensure
 
-      - name: Generate and render daily Short
+      - name: Generate and render daily Tech Short
         env:
           GEMINI_RAW_API_KEY: ${{ secrets.GEMINI_RAW_API_KEY }}
+          INPUT_SLOT: ${{ github.event.inputs.slot || 'auto' }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
           INPUT_STYLE: ${{ github.event.inputs.style || 'rotate' }}
           INPUT_VOICE: ${{ github.event.inputs.voice }}
         run: |
-          ARGS=(--generate --quality high --style "$INPUT_STYLE" --workers 4)
+          ARGS=(--generate --slot "$INPUT_SLOT" --quality high --style "$INPUT_STYLE" --workers 4)
           if [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi
@@ -118,7 +131,7 @@ jobs:
           fi
           python3 src/upload_youtube.py --privacy "$YOUTUBE_PRIVACY" --post-comment
 
-      - name: Send video and Upload Kit to Telegram
+      - name: Send video, Upload Kit, and Production Kit to Telegram
         if: ${{ github.event_name == 'schedule' || github.event.inputs.send_telegram != 'false' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -130,7 +143,7 @@ jobs:
           fi
           python3 src/send_telegram.py
 
-      - name: Upload MP4, SRT, and Upload Kit artifacts
+      - name: Upload MP4, SRT, Upload Kit, Production Kit & QC artifacts
         uses: actions/upload-artifact@v4
         with:
           name: daily-short-${{ github.run_number }}
@@ -138,16 +151,17 @@ jobs:
             output/*.mp4
             output/*.srt
             output/*_UPLOAD_KIT.txt
+            output/*_PRODUCTION_KIT.md
             output/*_meta.json
             output/*_qc.json
             TRACKER.md
             tracker.csv
           retention-days: 30
 
-      - name: Commit updated tracker and script history
+      - name: Commit updated tracker, content_db, and script history
         run: |
           git config user.name "daily-shorts-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add history.json tracker.json tracker.csv TRACKER.md scripts/
-          git diff --cached --quiet || git commit -m "chore: log daily Short #${{ github.run_number }}"
+          git add history.json tracker.json tracker.csv TRACKER.md content_db/ scripts/
+          git diff --cached --quiet || git commit -m "chore: log daily Tech Short #${{ github.run_number }}"
           git push

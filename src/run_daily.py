@@ -39,9 +39,17 @@ from build_tech_hybrid import (
     is_tech_hybrid_suitable,
 )
 from generate_audio import build_audio_pipeline
-from generate_script import HISTORY_PATH, generate_script, load_json, save_json, validate_script
+from generate_script import (
+    HISTORY_PATH,
+    generate_script,
+    ist_today_str,
+    load_json,
+    resolve_slot,
+    save_json,
+    validate_script,
+)
 from qc_check import format_qc_summary, run_qc
-from tracker import TRACKER_JSON, upsert_entry, write_upload_kit
+from tracker import TRACKER_JSON, update_content_db, upsert_entry, write_production_kit, write_upload_kit
 
 CONFIG_PATH = ROOT / "config.json"
 OUTPUT_DIR = ROOT / "output"
@@ -82,6 +90,7 @@ def main() -> None:
     src_group.add_argument("--script", type=Path, help="Path to an existing scene-wise JSON script.")
     src_group.add_argument("--generate", action="store_true", help="Auto-generate a fresh script via Gemini/OpenAI API.")
     parser.add_argument("--topic", help="Optional topic prompt when using --generate.")
+    parser.add_argument("--slot", choices=["auto", "morning", "afternoon"], default="auto", help="Daily schedule slot (morning=1 AM IST, afternoon=1 PM IST).")
     parser.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
     parser.add_argument(
         "--style",
@@ -111,6 +120,7 @@ def main() -> None:
     PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
 
     style_choice = args.style or cfg.get("video", {}).get("style", "rotate")
+    active_slot = resolve_slot(args.slot)
 
     # Step 1: Script
     if args.script:
@@ -119,8 +129,9 @@ def main() -> None:
             print(f"Script not found: {script_path}", file=sys.stderr)
             sys.exit(1)
         script = validate_script(load_json(script_path, {}))
+        active_slot = script.get("slot") or active_slot
     else:
-        script_path = generate_script(topic=args.topic, provider=args.provider)
+        script_path = generate_script(topic=args.topic, provider=args.provider, slot=active_slot)
         script = validate_script(load_json(script_path, {}))
 
     # Step 1b: Resolve visual style with smart mythic-cinema-reel suitability gating
@@ -135,7 +146,7 @@ def main() -> None:
         except Exception:
             pass
 
-    auto_prefer = bool(cfg.get("video", {}).get("mythic_auto_prefer", True))
+    auto_prefer = bool(cfg.get("video", {}).get("mythic_auto_prefer", False))
     tech_auto_prefer = bool(cfg.get("video", {}).get("tech_hybrid_auto_prefer", True))
     tech_suitable, tech_reason = is_tech_hybrid_suitable(script)
     if style_choice == "rotate":
@@ -163,15 +174,15 @@ def main() -> None:
             style_slug = MYTHIC_STYLE
     else:
         style_slug = style_choice
-    print(f"Selected visual style: {style_slug}")
+    print(f"Selected visual style: {style_slug} | slot: {active_slot}")
 
-    date_prefix = dt.date.today().isoformat()
-    run_id = f"{date_prefix}_{script['slug']}"
+    date_prefix = script.get("date_ist") or ist_today_str()
+    run_id = f"{date_prefix}_{active_slot}_{script['slug']}"
     work_dir = PROJECTS_DIR / run_id
     comp_dir = work_dir / "composition"
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n=== Building Short: {script['title']} ({len(script['scenes'])} scenes, style={style_slug}) ===")
+    print(f"\n=== Building Short [{active_slot}]: {script['title']} ({len(script['scenes'])} scenes, style={style_slug}) ===")
 
     # Step 2 & 3: Audio, TTS, Timestamps, SFX/BGM Mix
     timeline = build_audio_pipeline(
@@ -183,6 +194,11 @@ def main() -> None:
         tts_engine_override=args.tts_engine,
     )
     timeline["style"] = style_slug
+    timeline["domain"] = script.get("domain", script.get("category", "TECHNOLOGY"))
+    timeline["slot"] = active_slot
+    timeline["creative_style"] = script.get("creative_style", "EDUCATIONAL")
+    if timeline.get("scenes") and script.get("cta_text"):
+        timeline["scenes"][-1].setdefault("cta_text", script["cta_text"])
 
     # Step 4: Build Composition (mythic-cinema-reel, tech-hybrid-reel, Lemo-Opuscar Canvas/SVG, or HyperFrames)
     mythic_plates: list[Path] = []
@@ -229,17 +245,27 @@ def main() -> None:
         else:
             run_cmd(["hyperframes", "snapshot", ".", "--output", str(snap_dir)], cwd=comp_dir, check=False)
 
-    # Copy SRT, Metadata JSON, and Upload Kit to output/
+    # Copy SRT, Metadata JSON, Upload Kit, and A-J Production Kit to output/
     out_mp4 = OUTPUT_DIR / f"{run_id}.mp4"
     out_srt = OUTPUT_DIR / f"{run_id}.srt"
     out_meta = OUTPUT_DIR / f"{run_id}_meta.json"
     out_kit = OUTPUT_DIR / f"{run_id}_UPLOAD_KIT.txt"
+    out_prod_kit = OUTPUT_DIR / f"{run_id}_PRODUCTION_KIT.md"
     shutil.copy2(timeline["srt_path"], out_srt)
 
+    dedup_decision = (script.get("duplication_audit") or {}).get("decision", "PASS")
     meta = {
         "title": script["title"],
         "alt_titles": script.get("alt_titles", []),
         "slug": script["slug"],
+        "date_ist": date_prefix,
+        "slot": active_slot,
+        "domain": script.get("domain", script.get("category", "tech")),
+        "creative_style": script.get("creative_style", "EDUCATIONAL"),
+        "audience_level": script.get("audience_level", "all"),
+        "duplication_decision": dedup_decision,
+        "cta_text": script.get("cta_text", ""),
+        "source_urls": script.get("source_urls", []),
         "episode_tag": script.get("episode_tag"),
         "category": script.get("category"),
         "style": style_slug,
@@ -258,14 +284,17 @@ def main() -> None:
         "video_path": str(out_mp4),
         "srt_path": str(out_srt),
         "upload_kit_path": str(out_kit),
+        "production_kit_path": str(out_prod_kit),
         "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
     save_json(out_meta, meta)
     write_upload_kit(run_id, meta, out_kit)
+    write_production_kit(run_id, meta, script, out_prod_kit)
 
     if args.skip_render:
         print(f"\nProject prepared (render skipped): {comp_dir}")
-        print(f"Upload Kit: {out_kit}")
+        print(f"Upload Kit:     {out_kit}")
+        print(f"Production Kit: {out_prod_kit}")
         return
 
     # Step 5: Render MP4 (mythic-cinema-reel defaults to cinematic 24 fps)
@@ -298,25 +327,32 @@ def main() -> None:
         if args.max_mb is not None:
             ensure_under_20mb(out_mp4, max_mb=args.max_mb)
     except Exception as exc:
+        meta["status"] = "FAILED"
         upsert_entry({
             "id": run_id,
             "date": date_prefix,
-            "episode": script.get("episode_tag", "DAILY FACT"),
+            "slot": active_slot,
+            "episode": script.get("episode_tag", "TECH EXPLAINER"),
             "status": "FAILED",
             "style": style_slug,
+            "creative_style": script.get("creative_style", ""),
+            "domain": script.get("domain", ""),
+            "dedup_decision": dedup_decision,
             "title": script["title"],
-            "category": script.get("category", "science"),
+            "category": script.get("category", "tech"),
             "duration_sec": round(timeline["total_duration"], 2),
             "size_mb": "",
             "tts_engine": timeline.get("tts_engine"),
             "voice": timeline["voice"],
             "video_path": "",
             "upload_kit_path": str(out_kit),
+            "production_kit_path": str(out_prod_kit),
             "srt_path": str(out_srt),
             "hashtags": " ".join(script.get("hashtags", [])),
             "uploaded_url": "",
             "error": str(exc)[:200],
         })
+        update_content_db(run_id, meta, script)
         raise
 
     size_mb = out_mp4.stat().st_size / (1024 * 1024)
@@ -325,11 +361,13 @@ def main() -> None:
     out_qc = OUTPUT_DIR / f"{run_id}_qc.json"
     qc_report = run_qc(video_path=out_mp4, script=script, timeline=timeline, out_json=out_qc)
     qc_summary = format_qc_summary(qc_report)
+    meta["status"] = "READY"
     meta["qc_overall"] = qc_report["overall"]
     meta["qc_summary"] = qc_summary
     meta["qc_path"] = str(out_qc)
     save_json(out_meta, meta)
     write_upload_kit(run_id, meta, out_kit)
+    write_production_kit(run_id, meta, script, out_prod_kit)
     print(f"\n=== QC CHECK: {qc_summary} ===")
     for item in qc_report["checks"]:
         print(f"  [{item['status']:4s}] {item['rule']:18s} — {item['detail']}")
@@ -337,30 +375,39 @@ def main() -> None:
     upsert_entry({
         "id": run_id,
         "date": date_prefix,
-        "episode": script.get("episode_tag", "DAILY FACT"),
+        "slot": active_slot,
+        "episode": script.get("episode_tag", "TECH EXPLAINER"),
         "status": "READY",
         "style": style_slug,
+        "creative_style": script.get("creative_style", ""),
+        "domain": script.get("domain", ""),
+        "dedup_decision": dedup_decision,
         "title": script["title"],
-        "category": script.get("category", "science"),
+        "category": script.get("category", "tech"),
         "duration_sec": round(timeline["total_duration"], 2),
         "size_mb": round(size_mb, 2),
         "tts_engine": timeline.get("tts_engine"),
         "voice": timeline["voice"],
         "video_path": str(out_mp4),
         "upload_kit_path": str(out_kit),
+        "production_kit_path": str(out_prod_kit),
         "srt_path": str(out_srt),
         "hashtags": " ".join(script.get("hashtags", [])),
         "uploaded_url": "",
         "error": "",
     })
+    update_content_db(run_id, meta, script)
     print("\n=== DONE ===")
-    print(f"Style:      {style_slug}")
-    print(f"Video:      {out_mp4} ({size_mb:.2f} MB, {timeline['total_duration']:.1f}s)")
-    print(f"QC Report:  {out_qc} [{qc_report['overall']}]")
-    print(f"Upload Kit: {out_kit}")
-    print(f"Captions:   {out_srt}")
-    print(f"Metadata:   {out_meta}")
-    print(f"Tracker:    {ROOT / 'TRACKER.md'} | {ROOT / 'tracker.csv'}")
+    print(f"Slot/Style:     {active_slot} | {style_slug} ({script.get('creative_style', '')})")
+    print(f"Domain:         {script.get('domain', '')}")
+    print(f"Dedup Audit:    {dedup_decision}")
+    print(f"Video:          {out_mp4} ({size_mb:.2f} MB, {timeline['total_duration']:.1f}s)")
+    print(f"QC Report:      {out_qc} [{qc_report['overall']}]")
+    print(f"Upload Kit:     {out_kit}")
+    print(f"Production Kit: {out_prod_kit}")
+    print(f"Captions:       {out_srt}")
+    print(f"Metadata:       {out_meta}")
+    print(f"Tracker & DB:   {ROOT / 'TRACKER.md'} | {ROOT / 'content_db'}")
 
 
 if __name__ == "__main__":

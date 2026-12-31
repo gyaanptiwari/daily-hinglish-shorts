@@ -1,0 +1,200 @@
+[
+  {
+    "id": "BT-001",
+    "domain": "Microsoft Fabric",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "What is Microsoft Fabric OneLake and why is it called the OneDrive for Data?",
+    "core_concept": "OneLake unified multi-cloud storage layer",
+    "learning_objective": "Understand how OneLake removes data silos with shortcuts instead of copying data",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-002",
+    "domain": "Microsoft Fabric",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Direct Lake vs Import Mode vs DirectQuery in Power BI & Fabric",
+    "core_concept": "Fabric semantic model storage modes",
+    "learning_objective": "Know when to choose Direct Lake over Import or DirectQuery for speed and freshness",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-003",
+    "domain": "Databricks",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "How Delta Lake adds ACID transactions on top of cheap object storage",
+    "core_concept": "Delta Lake transaction log (_delta_log)",
+    "learning_objective": "Understand how Parquet + JSON transaction log prevents corrupted partial writes",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-004",
+    "domain": "Databricks",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Databricks Unity Catalog: why single governance beats separate workspace permissions",
+    "core_concept": "Unity Catalog centralized governance and lineage",
+    "learning_objective": "Learn how Unity Catalog unifies access control, auditing, and lineage across data and AI",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-005",
+    "domain": "Database Management & SQL",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "Why SQL Indexes make reads 100x faster—but slow down INSERT and UPDATE",
+    "core_concept": "B-Tree database index trade-off",
+    "learning_objective": "Explain read speedup vs write overhead and storage cost of indexes",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-006",
+    "domain": "Database Management & SQL",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "SQL CTE vs Subquery vs Temp Table: what actually differs in performance?",
+    "core_concept": "SQL query readability and materialization",
+    "learning_objective": "Choose the right intermediate query pattern based on reuse and execution plan",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-007",
+    "domain": "Data Architecture & Analytics",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "Data Warehouse vs Data Lake vs Data Lakehouse explained simply",
+    "core_concept": "Evolution of analytical storage architectures",
+    "learning_objective": "Differentiate schema-on-write, schema-on-read, and unified Lakehouse layers",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-008",
+    "domain": "Data Architecture & Analytics",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Medallion Architecture (Bronze, Silver, Gold) and the common mistake teams make",
+    "core_concept": "Incremental data refinement layers",
+    "learning_objective": "Design clean Bronze/Silver/Gold boundaries without over-engineering extra hops",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-009",
+    "domain": "Artificial Intelligence & Generative AI",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "How RAG stops LLMs from hallucinating private company answers",
+    "core_concept": "Retrieval-Augmented Generation workflow",
+    "learning_objective": "Trace chunking, embeddings, vector retrieval, and grounded prompting",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-010",
+    "domain": "Artificial Intelligence & Generative AI",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "AI Agents vs Simple Chatbots: what makes an LLM actually take actions?",
+    "core_concept": "Tool calling, planning loop, and guardrails",
+    "learning_objective": "Distinguish single-shot prompt/response from agentic tool-use loops",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-011",
+    "domain": "Cloud Computing & Distributed Systems",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "CAP Theorem explained with a real bank & social feed scenario",
+    "core_concept": "Consistency vs Availability under network partitions",
+    "learning_objective": "Explain why distributed systems must trade off C and A during a partition",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-012",
+    "domain": "Cloud Computing & Distributed Systems",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
+    "core_concept": "Distributed cache read/write consistency",
+    "learning_objective": "Match caching strategy to read-heavy, strict-consistency, or write-heavy workloads",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-013",
+    "domain": "Data Engineering",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "Batch vs Streaming pipelines: why not stream everything in real time?",
+    "core_concept": "Latency vs cost and complexity trade-off",
+    "learning_objective": "Decide between scheduled batch ETL and event streaming based on business SLA",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-014",
+    "domain": "Data Engineering",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Why Apache Kafka stores events instead of deleting them like a normal queue",
+    "core_concept": "Append-only distributed commit log",
+    "learning_objective": "Understand consumer offsets, replayability, and multi-consumer pub-sub in Kafka",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-015",
+    "domain": "Software Engineering",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "REST API vs GraphQL vs gRPC: which one should you actually pick?",
+    "core_concept": "API communication protocol trade-offs",
+    "learning_objective": "Select REST, GraphQL, or gRPC based on payload flexibility and internal latency",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-016",
+    "domain": "Software Engineering",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Why Docker solves 'It works on my machine' better than a Virtual Machine",
+    "core_concept": "OS kernel sharing via containers vs hypervisor VMs",
+    "learning_objective": "Contrast container isolation with full guest OS virtualization",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-017",
+    "domain": "Data Science & Machine Learning",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "Overfitting vs Underfitting: why a 99% training accuracy model fails in production",
+    "core_concept": "Bias-variance generalization trade-off",
+    "learning_objective": "Spot memorization vs poor fit and explain why validation data matters",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-018",
+    "domain": "Emerging Technology Concepts",
+    "level": "beginner",
+    "slot_fit": "morning",
+    "topic": "What is Model Context Protocol (MCP) and why AI tools are adopting it?",
+    "core_concept": "Standardized tool/data connector protocol for AI apps",
+    "learning_objective": "Understand how MCP replaces N×M custom AI integrations with one USB-C-like standard",
+    "status": "PLANNED",
+    "used_run_id": ""
+  }
+]

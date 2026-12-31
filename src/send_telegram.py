@@ -305,6 +305,24 @@ def main() -> None:
             content_type=mime,
         )
 
+    prod_kit_raw = str(meta.get("production_kit_path", "")).strip()
+    prod_kit_path = Path(prod_kit_raw) if prod_kit_raw else (OUTPUT_DIR / f"{run_id}_PRODUCTION_KIT.md")
+    if not prod_kit_path.is_file():
+        cand_pk = OUTPUT_DIR / f"{run_id}_PRODUCTION_KIT.md"
+        if cand_pk.is_file():
+            prod_kit_path = cand_pk
+    if prod_kit_path.is_file():
+        print(f"Sending A-J Production Kit ({prod_kit_path.name})...")
+        tg_post_file_curl(
+            token,
+            "sendDocument",
+            fields={"chat_id": chat_id, "caption": f"Production Kit (A-J) — {run_id}"},
+            file_field="document",
+            file_path=prod_kit_path,
+            filename=prod_kit_path.name,
+            content_type="text/markdown",
+        )
+
     print("Sending copy-paste title/description/hashtags message...")
     tg_send_message(token, chat_id, summary_text)
     print("Telegram delivery complete!")

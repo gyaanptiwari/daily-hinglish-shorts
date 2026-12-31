@@ -30,17 +30,13 @@ from pathlib import Path
 
 import numpy as np
 
-# Terms disallowed under brand-free / zero-CTA default rules.
+# Unsolicited legacy channel names/handles remain disallowed until user picks a brand name.
+# Natural topic CTAs ("Follow for more", "Save this for your next interview", etc.) are now allowed.
 CTA_PATTERNS = [
-    r"\blike\s+karo\b",
-    r"\blike\s+and\s+share\b",
-    r"\bsubscribe\b",
-    r"\bfollow\s+(?:us|me|karo|for|now)\b",
-    r"\bhit\s+the\s+bell\b",
-    r"\bcomment\s+(?:below|karo|section)\b",
-    r"\bshare\s+karo\b",
     r"kissa\s*&\s*vigyan",
     r"@kissavigyan",
+    r"@designreels",
+    r"@kaavadstories",
 ]
 
 
@@ -55,16 +51,16 @@ def audit_script(script: dict) -> list[dict]:
     if not scenes:
         return [_check("SCRIPT_SCENES", "high", "FAIL", "Script contains 0 scenes.")]
 
-    # 1. Brand-free / no-CTA rule
+    # 1. Brand-name guardrail (natural brand-free CTAs allowed)
     blob_parts = [script.get("title", ""), script.get("description", ""), script.get("pinned_comment", "")]
     for sc in scenes:
         blob_parts.extend([sc.get("eyebrow", ""), sc.get("headline", ""), sc.get("subtext", ""), sc.get("narration", "")])
     blob = " ".join(str(x) for x in blob_parts).lower()
     hits = [pat for pat in CTA_PATTERNS if re.search(pat, blob)]
     if hits:
-        checks.append(_check("NO_BRAND_CTA", "high", "FAIL", f"Detected disallowed CTA/brand phrase(s): {', '.join(hits)}"))
+        checks.append(_check("NO_LEGACY_BRAND", "high", "FAIL", f"Detected disallowed legacy brand/handle(s): {', '.join(hits)}"))
     else:
-        checks.append(_check("NO_BRAND_CTA", "high", "PASS", "Clean: no channel name or like/follow/subscribe CTA detected."))
+        checks.append(_check("NO_LEGACY_BRAND", "high", "PASS", "Clean: no legacy channel name or handle detected."))
 
     # 2. FX scarcity (anything2explainer rule: max ~2 heavy impact beats per short film)
     impact_count = sum(1 for sc in scenes if str(sc.get("sfx", "")).lower() == "impact")
