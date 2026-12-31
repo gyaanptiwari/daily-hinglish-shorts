@@ -28,10 +28,21 @@ UPLOAD_INIT_URL = "https://www.googleapis.com/upload/youtube/v3/videos?uploadTyp
 COMMENT_URL = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet"
 
 CATEGORY_MAP = {
-    "science": "28",   # Science & Technology
-    "space": "28",     # Science & Technology
-    "history": "27",   # Education
-    "mystery": "27",   # Education
+    "tech": "28",          # Science & Technology
+    "ai": "28",            # Science & Technology
+    "database": "28",      # Science & Technology
+    "software": "28",      # Science & Technology
+    "data": "28",          # Science & Technology
+    "ml": "28",            # Science & Technology
+    "fabric": "28",        # Science & Technology
+    "databricks": "28",    # Science & Technology
+    "cloud": "28",         # Science & Technology
+    "architecture": "28",  # Science & Technology
+    "emerging": "28",      # Science & Technology
+    "science": "28",       # Science & Technology
+    "space": "28",         # Science & Technology
+    "history": "27",       # Education
+    "mystery": "27",       # Education
 }
 
 CHUNK_SIZE = 8 * 1024 * 1024  # 8 MB (multiple of 256 KB per YouTube resumable spec)
@@ -83,7 +94,7 @@ def fit_tags(keywords: list[str], hashtags: list[str], max_total_chars: int = 46
 
 
 def build_video_metadata(meta: dict, privacy: str) -> dict:
-    title = str(meta.get("title", "Daily Hinglish Fact")).strip()
+    title = str(meta.get("title", "Daily Hinglish Tech Explainer")).strip()
     if "#shorts" not in title.lower():
         if len(title) + 8 <= 100:
             title = f"{title} #shorts"
@@ -99,8 +110,8 @@ def build_video_metadata(meta: dict, privacy: str) -> dict:
     desc = desc[:4900]
 
     tags = fit_tags(meta.get("keywords") or [], hashtags)
-    cat_key = str(meta.get("category", "science")).lower()
-    category_id = CATEGORY_MAP.get(cat_key, "27")
+    cat_key = str(meta.get("category", "tech")).lower()
+    category_id = CATEGORY_MAP.get(cat_key, "28")
 
     return {
         "snippet": {
