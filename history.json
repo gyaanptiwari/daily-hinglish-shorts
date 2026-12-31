@@ -33,5 +33,12 @@
     "slug": "immortal-tardigrade-secret",
     "category": "science",
     "script_path": "scripts/2026-12-30_immortal-tardigrade-secret.json"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "Aapki body ka yeh secret EMP proof zone! Wait, really?!",
+    "slug": "body-secret-emp-proof-zone",
+    "category": "science",
+    "script_path": "scripts/2026-12-31_body-secret-emp-proof-zone.json"
   }
 ]
