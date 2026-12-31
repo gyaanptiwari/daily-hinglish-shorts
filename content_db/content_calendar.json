@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
+    "date": "2026-12-31",
+    "slot": "afternoon",
+    "slot_time_ist": "01:00 PM IST",
+    "domain": "Database Management & SQL",
+    "creative_style": "COMPARISON",
+    "visual_style": "halftone-dossier",
+    "audience_level": "intermediate",
+    "title": "SQL CTE vs Temp Table vs Subquery: Kab kya use karein?",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  }
+]

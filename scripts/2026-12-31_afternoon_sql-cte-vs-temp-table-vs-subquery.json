@@ -1,0 +1,229 @@
+{
+  "title": "SQL CTE vs Temp Table vs Subquery: Kab kya use karein?",
+  "alt_titles": [
+    "SQL Performance: CTEs vs Temp Tables vs Subqueries explained",
+    "Kab use karein CTE aur kab Temp Table? SQL Performance Guide"
+  ],
+  "slug": "sql-cte-vs-temp-table-vs-subquery",
+  "domain": "Database Management & SQL",
+  "category": "database",
+  "audience_level": "intermediate",
+  "creative_style": "COMPARISON",
+  "core_concept": "Execution plan difference between CTEs, Temp Tables, and Subqueries",
+  "learning_objective": "Choose the right intermediate query pattern based on code reuse, materialization, and execution plan performance.",
+  "storytelling_angle": "Debugging a painfully slow query by switching from a subquery to the right intermediate structure",
+  "analogy_or_example": "Choosing between sticky notes, a permanent notebook, and a whiteboard for complex math calculations",
+  "key_terms": [
+    "CTE",
+    "Temp Table",
+    "Subquery",
+    "Execution Plan",
+    "Materialization"
+  ],
+  "main_takeaway": "CTEs are for readability and inline reuse, temp tables are for heavy data reuse across multiple steps, and subqueries are best for simple isolated filters.",
+  "hook_line": "Aapka SQL query slow kyun chal raha hai? Kya aapne galat jagah CTE ya Temp Table use kiya hai?",
+  "cta_text": "Save this for your next interview.",
+  "bgm": "mystery",
+  "episode_tag": "TECH EXPLAINER #07",
+  "estimated_duration_sec": 75,
+  "description": "Confused between SQL CTEs, Temp Tables, and Subqueries? Let's break down how the query optimizer treats each one and when to use them for peak performance.",
+  "hashtags": [
+    "#sql",
+    "#database",
+    "#softwareengineering",
+    "#dataengineering",
+    "#sqlqueries",
+    "#techshorts",
+    "#hinglish",
+    "#coding",
+    "#backend",
+    "#interviewprep",
+    "#sqlperformance"
+  ],
+  "pinned_comment": "Aap apne production queries mein zyadatar CTE use karte ho ya Temp Tables? Batao comments mein!",
+  "keywords": [
+    "sql cte vs temp table",
+    "subquery performance sql",
+    "sql optimization hinglish",
+    "temp table execution plan"
+  ],
+  "visual_direction": {
+    "mood": "Crisp dark-grid technical blueprint",
+    "color_palette": "Midnight #0C0B19 with cyan/blue/amber concept accents",
+    "lighting": "High-contrast flat luminous diagram glow",
+    "typography": "Bold display sans + monospace technical tags",
+    "motion_graphics": "Animated node flows, metric comparisons, progressive captions, recap table"
+  },
+  "sound_design": {
+    "music_mood": "Subtle ambient electronic bed (low volume 0.045)",
+    "sfx_plan": "Restrained impact on hook/twist, light whoosh on cuts, soft chime on recap",
+    "music_intensity": "Very low under clear voiceover (-14 LUFS master)"
+  },
+  "thumbnail_concept": {
+    "main_visual": "Split execution plan showing CTE vs Temp Table memory usage",
+    "headline": "CTE vs Temp Table",
+    "composition": "Center hero graphic, dark midnight grid, clean margins",
+    "color_direction": "Dark slate background with bright cyan/amber contrast",
+    "curiosity_element": "Warning indicator on slow subquery"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "SQL PERFORMANCE",
+      "headline": "CTE vs Temp Table vs Subquery",
+      "subtext": "Which one actually makes your query faster?",
+      "narration": "Aapka SQL query slow kyun chal raha hai? Kya aapne galat jagah CTE ya Temp Table use kiya hai?",
+      "icon": "bolt",
+      "sfx": "impact",
+      "accent_words": [
+        "slow",
+        "CTE",
+        "Temp Table"
+      ],
+      "visual_direction": "Code snippet zooming in with a red latency warning banner",
+      "camera_movement": "steady push-in",
+      "transition": "clean cut"
+    },
+    {
+      "id": 2,
+      "template": "split_compare",
+      "eyebrow": "THE SUBQUERY",
+      "headline": "Inline & Stateless",
+      "subtext": "Executed repeatedly per outer row if not optimized",
+      "narration": "Subquery ek inline expression hai. Chote filters ke liye yeh mast hai, lekin agar complex data ho toh query optimizer isko baar baar evaluate kar sakta hai.",
+      "icon": "bolt",
+      "sfx": "whoosh",
+      "accent_words": [
+        "inline",
+        "optimizer",
+        "evaluate"
+      ],
+      "visual_direction": "Nested query block glowing inside a larger SQL statement",
+      "camera_movement": "pan left-to-right",
+      "transition": "swipe slide",
+      "left_title": "Scope",
+      "left_value": "Isolated / Inline",
+      "right_title": "Execution",
+      "right_value": "Repeated Eval"
+    },
+    {
+      "id": 3,
+      "template": "fact_card",
+      "eyebrow": "THE CTE",
+      "headline": "Readability Champion",
+      "subtext": "Common Table Expression syntax is clean, but not a physical table",
+      "narration": "CTE yaani Common Table Expression. Code readable banata hai aur recursive queries ke liye best hai. Lekin yaad rakho, yeh physical table nahi hai—yeh sirf query execution plan ka ek macro hai!",
+      "icon": "book",
+      "sfx": "pop",
+      "accent_words": [
+        "readable",
+        "recursive",
+        "macro"
+      ],
+      "visual_direction": "WITH clause highlighting cleanly on top of the SELECT statement",
+      "camera_movement": "locked crisp hold",
+      "transition": "node highlight reveal",
+      "badge": "WITH AS",
+      "bullets": [
+        "Improves query readability significantly",
+        "Not materialized physically by default"
+      ]
+    },
+    {
+      "id": 4,
+      "template": "reveal_twist",
+      "eyebrow": "THE TEMP TABLE",
+      "headline": "Heavy Duty Storage",
+      "subtext": "Writes data to tempdb with indexes and statistics",
+      "narration": "Lekin jab baat aati hai heavy data reuse ki across multiple steps, toh enter karta hai Temp Table (#temp). Yeh tempdb mein data physically write karta hai, indexes support karta hai, aur complex joins ko fast banata hai.",
+      "icon": "bolt",
+      "sfx": "impact",
+      "accent_words": [
+        "heavy data",
+        "tempdb",
+        "indexes"
+      ],
+      "visual_direction": "Disk I/O icon lighting up with data being written to tempdb storage",
+      "camera_movement": "steady zoom-in",
+      "transition": "clean cut"
+    },
+    {
+      "id": 5,
+      "template": "timeline_year",
+      "eyebrow": "RULE OF THUMB",
+      "headline": "Kab Kya Choose Karein?",
+      "subtext": "Quick architectural decision guide for developers",
+      "narration": "Chota filter ho? Subquery use karo. Code clean rakhna hai ya recursion chahiye? CTE use karo. Aur agar same intermediate result ko multiple times heavy queries mein use karna hai? Temp Table banao!",
+      "icon": "compass",
+      "sfx": "chime",
+      "accent_words": [
+        "Subquery",
+        "CTE",
+        "Temp Table"
+      ],
+      "visual_direction": "Three-column checklist comparing Subquery, CTE, and Temp Table use cases",
+      "camera_movement": "pan right-to-left",
+      "transition": "swipe slide",
+      "year": "GUIDE",
+      "event_label": "Match Pattern to Task"
+    },
+    {
+      "id": 6,
+      "template": "cta_outro",
+      "eyebrow": "SMART ENGINEERING",
+      "headline": "Master Your SQL Performance",
+      "subtext": "Understand your execution plan before choosing storage",
+      "narration": "Execution plan check karna mat bhoolna. Save this for your next interview.",
+      "icon": "rocket",
+      "sfx": "chime",
+      "accent_words": [
+        "Execution plan",
+        "interview"
+      ],
+      "visual_direction": "Clean minimalist branding slide with tech icons floating subtly",
+      "camera_movement": "steady hold",
+      "transition": "clean cut",
+      "cta_text": "Save this for your next interview."
+    }
+  ],
+  "slot": "afternoon",
+  "date_ist": "2026-12-31",
+  "generated_at": "2026-12-31T05:39:40.466718+00:00",
+  "generator": "gemini",
+  "duplication_audit": {
+    "decision": "PASS",
+    "method": "lexical+sequence+embedding",
+    "embedding_status": "gemini_embedding_cosine",
+    "max_embedding_cosine": 0.564,
+    "max_overall": 0.143,
+    "closest_title": "Aapki body ka yeh secret bacteria immortality de sakta hai?",
+    "dimensions": {
+      "topic": 0.151,
+      "core_concept": 0.136,
+      "learning_objective": 0.0,
+      "hook": 0.0,
+      "storytelling": 0.0,
+      "example_analogy": 0.0,
+      "technical_terms": 0.0,
+      "takeaway": 0.0
+    },
+    "reasons": [
+      "Meaningfully distinct across topic, concept, hook, analogy, and takeaway.",
+      "Max embedding cosine similarity: 0.564"
+    ]
+  },
+  "grounding": {
+    "grounded": false,
+    "note": "Search grounding unavailable (HTTP 429)",
+    "sources": []
+  },
+  "backlog_id": "BT-006"
+}

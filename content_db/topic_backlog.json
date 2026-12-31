@@ -62,8 +62,8 @@
     "topic": "SQL CTE vs Subquery vs Temp Table: what actually differs in performance?",
     "core_concept": "SQL query readability and materialization",
     "learning_objective": "Choose the right intermediate query pattern based on reuse and execution plan",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery"
   },
   {
     "id": "BT-007",

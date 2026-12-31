@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
+    "date": "2026-12-31",
+    "domain": "Database Management & SQL",
+    "topic": "SQL CTE vs Temp Table vs Subquery: Kab kya use karein?",
+    "grounded": false,
+    "grounding_note": "Search grounding unavailable (HTTP 429)",
+    "source_urls": []
+  }
+]

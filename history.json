@@ -40,5 +40,29 @@
     "slug": "body-secret-emp-proof-zone",
     "category": "science",
     "script_path": "scripts/2026-12-31_body-secret-emp-proof-zone.json"
+  },
+  {
+    "date": "2026-12-31",
+    "slot": "afternoon",
+    "title": "SQL CTE vs Temp Table vs Subquery: Kab kya use karein?",
+    "slug": "sql-cte-vs-temp-table-vs-subquery",
+    "domain": "Database Management & SQL",
+    "category": "database",
+    "core_concept": "Execution plan difference between CTEs, Temp Tables, and Subqueries",
+    "learning_objective": "Choose the right intermediate query pattern based on code reuse, materialization, and execution plan performance.",
+    "hook": "Aapka SQL query slow kyun chal raha hai? Kya aapne galat jagah CTE ya Temp Table use kiya hai?",
+    "creative_style": "COMPARISON",
+    "storytelling_angle": "Debugging a painfully slow query by switching from a subquery to the right intermediate structure",
+    "analogy_or_example": "Choosing between sticky notes, a permanent notebook, and a whiteboard for complex math calculations",
+    "key_terms": [
+      "CTE",
+      "Temp Table",
+      "Subquery",
+      "Execution Plan",
+      "Materialization"
+    ],
+    "main_takeaway": "CTEs are for readability and inline reuse, temp tables are for heavy data reuse across multiple steps, and subqueries are best for simple isolated filters.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery.json"
   }
 ]
