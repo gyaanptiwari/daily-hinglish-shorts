@@ -64,5 +64,28 @@
     "main_takeaway": "CTEs are for readability and inline reuse, temp tables are for heavy data reuse across multiple steps, and subqueries are best for simple isolated filters.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery.json"
+  },
+  {
+    "date": "2026-12-31",
+    "slot": "morning",
+    "title": "Microsoft Fabric OneLake Explained: OneDrive for Data",
+    "slug": "microsoft-fabric-onelake-explained",
+    "domain": "Microsoft Fabric",
+    "category": "fabric",
+    "core_concept": "Microsoft Fabric OneLake multi-tenant SaaS data lake architecture",
+    "learning_objective": "Understand how OneLake removes data silos using shortcuts instead of duplicating files",
+    "hook": "Apni company ka data har baar alag-alag folders mein copy karne ka dard khatam kyun nahi hota?",
+    "creative_style": "EDUCATIONAL",
+    "storytelling_angle": "Solving the classic data copy-paste nightmare in modern enterprise analytics",
+    "analogy_or_example": "Like OneDrive where multiple folders link to the same file without duplicating gigabytes",
+    "key_terms": [
+      "OneLake",
+      "Shortcuts",
+      "Delta Parquet",
+      "SaaS Architecture"
+    ],
+    "main_takeaway": "OneLake creates a single virtual data lake across clouds using zero-copy shortcuts.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2026-12-31_morning_microsoft-fabric-onelake-explained.json"
   }
 ]

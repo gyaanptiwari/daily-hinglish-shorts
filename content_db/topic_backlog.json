@@ -7,8 +7,8 @@
     "topic": "What is Microsoft Fabric OneLake and why is it called the OneDrive for Data?",
     "core_concept": "OneLake unified multi-cloud storage layer",
     "learning_objective": "Understand how OneLake removes data silos with shortcuts instead of copying data",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2026-12-31_morning_microsoft-fabric-onelake-explained"
   },
   {
     "id": "BT-002",

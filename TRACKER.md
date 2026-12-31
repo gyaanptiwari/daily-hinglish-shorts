@@ -1,9 +1,10 @@
 # Daily Hinglish Tech Shorts — Content Log
 
-**Total:** 8 · **Ready to Upload:** 8 · **Uploaded:** 0 · **Failed:** 0
+**Total:** 9 · **Ready to Upload:** 8 · **Uploaded:** 1 · **Failed:** 0
 
 | Date | Slot | Domain | Visual | Mode | Dedup | Status | Title | Dur | Size | Video | Kits |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| 2026-12-31 | `morning` | Microsoft Fabric | `tech-hybrid-reel` | EDUCATIONAL | `PASS` | [UPLOADED](https://youtube.com/shorts/r3rNPhaAHNQ) | Microsoft Fabric OneLake Explained: OneDrive for Data | 53.1s | 4.0 MB | `output/2026-12-31_morning_microsoft-fabric-onelake-explained.mp4` | `output/2026-12-31_morning_microsoft-fabric-onelake-explained_UPLOAD_KIT.txt` |
 | 2026-12-31 | `afternoon` | Database Management  | `halftone-dossier` | COMPARISON | `PASS` | READY | SQL CTE vs Temp Table vs Subquery: Kab kya use karein? | 59.1s | 42.7 MB | `output/2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery.mp4` | `output/2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery_UPLOAD_KIT.txt` |
 | 2026-12-31 | `—` | science | `tech-hybrid-reel` | — | `—` | READY | Aapki body ka yeh secret EMP proof zone! Wait, really?! | 45.5s | 6.3 MB | `output/2026-12-31_body-secret-emp-proof-zone.mp4` | `output/2026-12-31_body-secret-emp-proof-zone_UPLOAD_KIT.txt` |
 | 2026-12-30 | `—` | science | `swiss-motion` | — | `—` | READY | Aapki body ka yeh secret bacteria immortality de sakta hai? | 45.8s | 5.6 MB | `output/2026-12-30_immortal-tardigrade-secret.mp4` | `output/2026-12-30_immortal-tardigrade-secret_UPLOAD_KIT.txt` |

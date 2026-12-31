@@ -1,5 +1,18 @@
 [
   {
+    "run_id": "2026-12-31_morning_microsoft-fabric-onelake-explained",
+    "date": "2026-12-31",
+    "slot": "morning",
+    "slot_time_ist": "01:00 AM IST",
+    "domain": "Microsoft Fabric",
+    "creative_style": "EDUCATIONAL",
+    "visual_style": "tech-hybrid-reel",
+    "audience_level": "beginner",
+    "title": "Microsoft Fabric OneLake Explained: OneDrive for Data",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
     "date": "2026-12-31",
     "slot": "afternoon",

@@ -7,5 +7,14 @@
     "grounded": false,
     "grounding_note": "Search grounding unavailable (HTTP 429)",
     "source_urls": []
+  },
+  {
+    "run_id": "2026-12-31_morning_microsoft-fabric-onelake-explained",
+    "date": "2026-12-31",
+    "domain": "Microsoft Fabric",
+    "topic": "Microsoft Fabric OneLake Explained: OneDrive for Data",
+    "grounded": false,
+    "grounding_note": "Search grounding unavailable (HTTP 429)",
+    "source_urls": []
   }
 ]
