@@ -51,6 +51,8 @@ CSV_FIELDS = [
     "srt_path",
     "hashtags",
     "uploaded_url",
+    "instagram_url",
+    "facebook_url",
     "error",
     "updated_at",
 ]
@@ -102,9 +104,14 @@ def save_all(entries: list[dict]) -> None:
         kit_name = Path(e["upload_kit_path"]).name if e.get("upload_kit_path") else "—"
         dur = f"{float(e['duration_sec']):.1f}s" if e.get("duration_sec") not in ("", None) else "—"
         sz = f"{float(e['size_mb']):.1f} MB" if e.get("size_mb") not in ("", None) else "—"
-        status = e.get("status", "UNKNOWN")
+        status_links = []
         if e.get("uploaded_url"):
-            status = f"[UPLOADED]({e['uploaded_url']})"
+            status_links.append(f"[YT]({e['uploaded_url']})")
+        if e.get("instagram_url"):
+            status_links.append(f"[IG]({e['instagram_url']})")
+        if e.get("facebook_url"):
+            status_links.append(f"[FB]({e['facebook_url']})")
+        status = " ".join(status_links) if status_links else e.get("status", "UNKNOWN")
         safe_title = str(e.get("title", "")).replace("|", "\\|")
         vid_cell = f"`output/{vid_name}`" if vid_name != "—" else "—"
         kit_cell = f"`output/{kit_name}`" if kit_name != "—" else "—"

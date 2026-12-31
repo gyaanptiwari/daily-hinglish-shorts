@@ -56,6 +56,24 @@ on:
           - private
         required: false
         default: 'public'
+      publish_instagram:
+        description: 'Auto-publish to Instagram Reels (requires META_ACCESS_TOKEN + IG_USER_ID)'
+        type: boolean
+        required: false
+        default: true
+      publish_facebook:
+        description: 'Auto-publish to Facebook Page Reels (requires META_ACCESS_TOKEN + FB_PAGE_ID)'
+        type: boolean
+        required: false
+        default: true
+      fb_state:
+        description: 'Facebook Reel visibility (PUBLISHED or DRAFT for safe testing)'
+        type: choice
+        options:
+          - PUBLISHED
+          - DRAFT
+        required: false
+        default: 'PUBLISHED'
       send_telegram:
         description: 'Send video, Upload Kit & Production Kit to Telegram (requires Telegram secrets)'
         type: boolean
@@ -130,6 +148,30 @@ jobs:
             exit 0
           fi
           python3 src/upload_youtube.py --privacy "$YOUTUBE_PRIVACY" --post-comment
+
+      - name: Publish to Instagram Reels & Facebook Reels
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.publish_instagram != 'false' || github.event.inputs.publish_facebook != 'false' }}
+        continue-on-error: true
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          DO_IG: ${{ github.event_name == 'schedule' || github.event.inputs.publish_instagram != 'false' }}
+          DO_FB: ${{ github.event_name == 'schedule' || github.event.inputs.publish_facebook != 'false' }}
+          FB_STATE: ${{ github.event.inputs.fb_state || 'PUBLISHED' }}
+        run: |
+          if [ -z "$META_ACCESS_TOKEN" ]; then
+            echo "Meta Reels secrets not configured yet — skipping Instagram/Facebook Reels upload."
+            exit 0
+          fi
+          ARGS=(--fb-state "$FB_STATE")
+          if [ "$DO_IG" = "true" ] && [ -n "$IG_USER_ID" ]; then
+            ARGS+=(--instagram)
+          fi
+          if [ "$DO_FB" = "true" ] && [ -n "$FB_PAGE_ID" ]; then
+            ARGS+=(--facebook)
+          fi
+          python3 src/upload_meta.py "${ARGS[@]}"
 
       - name: Send video, Upload Kit, and Production Kit to Telegram
         if: ${{ github.event_name == 'schedule' || github.event.inputs.send_telegram != 'false' }}

@@ -182,18 +182,22 @@ def find_latest_meta() -> Path:
     return metas[0]
 
 
-def lookup_youtube_url(run_id: str) -> str:
+def lookup_published_urls(run_id: str) -> dict[str, str]:
     tracker_path = ROOT / "tracker.json"
+    out = {"youtube": "", "instagram": "", "facebook": ""}
     if not tracker_path.exists():
-        return ""
+        return out
     try:
         entries = json.loads(tracker_path.read_text(encoding="utf-8"))
         for e in entries:
-            if e.get("id") == run_id and e.get("uploaded_url"):
-                return str(e["uploaded_url"])
+            if e.get("id") == run_id:
+                out["youtube"] = str(e.get("uploaded_url") or "")
+                out["instagram"] = str(e.get("instagram_url") or "")
+                out["facebook"] = str(e.get("facebook_url") or "")
+                break
     except Exception:
         pass
-    return ""
+    return out
 
 
 def main() -> None:
@@ -229,11 +233,18 @@ def main() -> None:
     desc = str(meta.get("description", "")).strip()
     hashtags = " ".join(str(h).strip() for h in (meta.get("hashtags") or []) if str(h).strip())
     alt_titles = meta.get("alt_titles") or []
-    yt_url = lookup_youtube_url(run_id)
+    urls = lookup_published_urls(run_id)
+    yt_url = urls["youtube"]
+    ig_url = urls["instagram"]
+    fb_url = urls["facebook"]
 
     video_caption = f"{title}\n\nStyle: {style or 'default'} · {duration_sec:.1f}s"
     if yt_url:
         video_caption += f"\nYouTube: {yt_url}"
+    if ig_url:
+        video_caption += f"\nInstagram: {ig_url}"
+    if fb_url:
+        video_caption += f"\nFacebook: {fb_url}"
     video_caption = video_caption[:1020]
 
     summary_lines = [
@@ -247,6 +258,10 @@ def main() -> None:
         summary_lines.append(f"\nHASHTAGS:\n{hashtags}")
     if yt_url:
         summary_lines.append(f"\nYOUTUBE SHORTS:\n{yt_url}")
+    if ig_url:
+        summary_lines.append(f"\nINSTAGRAM REELS:\n{ig_url}")
+    if fb_url:
+        summary_lines.append(f"\nFACEBOOK REELS:\n{fb_url}")
     summary_text = "\n".join(summary_lines).strip()
 
     if args.dry_run:
