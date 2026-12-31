@@ -16,5 +16,14 @@
     "grounded": false,
     "grounding_note": "Search grounding unavailable (HTTP 429)",
     "source_urls": []
+  },
+  {
+    "run_id": "2026-12-31_morning_how-rag-stops-llm-hallucinations",
+    "date": "2026-12-31",
+    "domain": "Artificial Intelligence & Generative AI",
+    "topic": "How RAG Stops LLMs From Hallucinating Company Answers",
+    "grounded": false,
+    "grounding_note": "Search grounding unavailable (HTTP 429)",
+    "source_urls": []
   }
 ]

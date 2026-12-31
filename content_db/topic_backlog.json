@@ -95,8 +95,8 @@
     "topic": "How RAG stops LLMs from hallucinating private company answers",
     "core_concept": "Retrieval-Augmented Generation workflow",
     "learning_objective": "Trace chunking, embeddings, vector retrieval, and grounded prompting",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2026-12-31_morning_how-rag-stops-llm-hallucinations"
   },
   {
     "id": "BT-010",

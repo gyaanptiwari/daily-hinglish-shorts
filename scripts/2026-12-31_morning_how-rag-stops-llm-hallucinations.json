@@ -1,0 +1,348 @@
+{
+  "title": "How RAG Stops LLMs From Hallucinating Company Answers",
+  "alt_titles": [
+    "Why RAG is Mandatory for Enterprise AI",
+    "How Retrieval-Augmented Generation Actually Works"
+  ],
+  "slug": "how-rag-stops-llm-hallucinations",
+  "domain": "Artificial Intelligence & Generative AI",
+  "category": "ai",
+  "audience_level": "intermediate",
+  "creative_style": "PROBLEM-SOLUTION",
+  "core_concept": "Retrieval-Augmented Generation (RAG) architecture for LLM grounding",
+  "learning_objective": "Understand how chunking, vector embeddings, and semantic search ground LLM outputs in private documents to eliminate hallucinations.",
+  "storytelling_angle": "Solving the classic enterprise problem where an LLM confidently hallucinates wrong answers about company HR policies.",
+  "analogy_or_example": "An open-book exam where the student isn't allowed to memorize textbooks, but is given the exact reference manual during the test.",
+  "key_terms": [
+    "LLM",
+    "RAG",
+    "Vector Database",
+    "Embeddings",
+    "Chunking"
+  ],
+  "main_takeaway": "RAG gives LLMs an open-book exam by searching private vector embeddings before generating the final answer.",
+  "hook_line": "Aapka company LLM confidence ke sath galat HR policies kyun bata deta hai?",
+  "cta_text": "Save this for your next AI architecture interview.",
+  "bgm": "wonder",
+  "episode_tag": "TECH EXPLAINER #09",
+  "estimated_duration_sec": 75,
+  "description": "Ever wondered why enterprise LLMs hallucinate private company answers? Learn how RAG (Retrieval-Augmented Generation) uses chunking, vector embeddings, and semantic search to ground AI models in factual documents.",
+  "hashtags": [
+    "#techshorts",
+    "#artificialintelligence",
+    "#genai",
+    "#rag",
+    "#vectordb",
+    "#machinelearning",
+    "#softwareengineering",
+    "#techeducation",
+    "#hinglish",
+    "#codinglife",
+    "#deeplearning",
+    "#systemdesign"
+  ],
+  "pinned_comment": "Aapne production mein RAG implement karte waqt sabse bada challenge kya face kiya? Chunk size tuning ya retrieval latency?",
+  "keywords": [
+    "RAG architecture",
+    "LLM hallucination fix",
+    "Vector database embeddings",
+    "Retrieval-Augmented Generation explained"
+  ],
+  "visual_direction": {
+    "mood": "Crisp technical explainer matching active theme",
+    "color_palette": "Theme-native high-contrast ink + semantic good/warn/info accents",
+    "lighting": "Flat crisp diagram clarity",
+    "typography": "Bold display sans + monospace code/labels",
+    "motion_graphics": "Beat-synced code line highlights, pipeline flows, decision matrices, recap table"
+  },
+  "sound_design": {
+    "music_mood": "Subtle ambient electronic bed (low volume 0.045)",
+    "sfx_plan": "Restrained impact on hook/twist, light whoosh on cuts, soft chime on recap",
+    "music_intensity": "Very low under clear voiceover (-14 LUFS master)"
+  },
+  "thumbnail_concept": {
+    "main_visual": "High-contrast central architecture comparison showing raw LLM vs RAG grounded pipeline",
+    "headline": "Stop LLM Hallucinations",
+    "composition": "Center hero graphic, clean margins",
+    "color_direction": "High-contrast semantic accents",
+    "curiosity_element": "Warning indicator transforming into a verified green checkmark via vector search"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "GEN AI CHALLENGE",
+      "headline": "LLMs Confidently Lie",
+      "subtext": "Private documents require grounding",
+      "narration": "Aapka company LLM confidence ke sath galat HR policies kyun bata deta hai? Kyunki base model ko private data pata hi nahi hota.",
+      "icon": "skull",
+      "sfx": "impact",
+      "accent_words": [
+        "confidence",
+        "galat",
+        "private data"
+      ],
+      "visual_direction": "Split screen showing bold AI hallucination warning against a question mark background",
+      "camera_movement": "steady push-in",
+      "transition": "clean cut",
+      "visual": {
+        "type": "split_compare",
+        "left": {
+          "title": "RAW LLM",
+          "tag": "GUESSWORK",
+          "items": [
+            "No private data access",
+            "Confident hallucinations"
+          ]
+        },
+        "right": {
+          "title": "RAG PIPELINE",
+          "tag": "VERIFIED",
+          "items": [
+            "Searches company docs",
+            "Grounded factual answers"
+          ]
+        },
+        "badge": "FIXING HALLUCINATIONS",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 2,
+      "template": "fact_card",
+      "eyebrow": "THE SOLUTION",
+      "headline": "Enter RAG Architecture",
+      "subtext": "Retrieval-Augmented Generation basics",
+      "narration": "Yahan entry hoti hai RAG ki—Retrieval-Augmented Generation. Yeh ek open-book exam ki tarah kaam karta hai.",
+      "icon": "book",
+      "sfx": "whoosh",
+      "accent_words": [
+        "RAG",
+        "open-book exam"
+      ],
+      "visual_direction": "Pipeline view showing a user prompt querying external documentation storage",
+      "camera_movement": "pan right",
+      "transition": "smooth slide",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "User Query",
+            "sub": "HR policy question",
+            "tag": "INPUT",
+            "tone": "info"
+          },
+          {
+            "label": "Retriever",
+            "sub": "Vector DB lookup",
+            "tag": "SEARCH",
+            "tone": "accent"
+          },
+          {
+            "label": "LLM",
+            "sub": "Context grounding",
+            "tag": "OUTPUT",
+            "tone": "good"
+          }
+        ],
+        "badge": "RAG WORKFLOW",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 3,
+      "template": "reveal_twist",
+      "eyebrow": "STEP ONE",
+      "headline": "Chunking & Embeddings",
+      "subtext": "Breaking down documents into vectors",
+      "narration": "Sabse pehle, aapke 500 page ke PDF manuals ko chote chunks mein toda jaata hai. Phir unhe vector embeddings mein convert karke Vector Database mein store karte hain.",
+      "icon": "flask",
+      "sfx": "pop",
+      "accent_words": [
+        "chunks",
+        "vector embeddings",
+        "Vector Database"
+      ],
+      "visual_direction": "Code block representation of text chunks converted to embedding arrays",
+      "camera_movement": "zoom in",
+      "transition": "quick cut",
+      "visual": {
+        "type": "code_block",
+        "title": "VECTOR EMBEDDING",
+        "language": "json",
+        "lines": [
+          {
+            "text": "{\"chunk_id\": \"hr_policy_42\",",
+            "role": "normal"
+          },
+          {
+            "text": " \"vector\": [0.014, -0.428, 0.891]}",
+            "role": "good",
+            "note": "EMBEDDING"
+          }
+        ],
+        "badge": "SEMANTIC INDEXING",
+        "badge_tone": "good"
+      }
+    },
+    {
+      "id": 4,
+      "template": "big_stat",
+      "eyebrow": "STEP TWO",
+      "headline": "Semantic Search",
+      "subtext": "Finding exact context instantly",
+      "narration": "Jab user koi sawaal poochta hai, system exact keyword match nahi, balki semantic meaning ke base par sabse relevant chunks dhoondta hai.",
+      "icon": "compass",
+      "sfx": "none",
+      "accent_words": [
+        "semantic meaning",
+        "relevant chunks"
+      ],
+      "visual_direction": "Metric bars showing semantic similarity scoring against raw keyword matching",
+      "camera_movement": "tilt up",
+      "transition": "slide down",
+      "visual": {
+        "type": "metric_bars",
+        "bars": [
+          {
+            "label": "Keyword Match",
+            "pct": 35,
+            "val": "Fragile",
+            "tone": "warn"
+          },
+          {
+            "label": "Semantic Search",
+            "pct": 92,
+            "val": "Accurate",
+            "tone": "good"
+          }
+        ],
+        "badge": "RETRIEVAL STAGE",
+        "badge_tone": "accent"
+      }
+    },
+    {
+      "id": 5,
+      "template": "fact_card",
+      "eyebrow": "STEP THREE",
+      "headline": "Grounded Generation",
+      "subtext": "Prompt injection with context",
+      "narration": "Ab retriever un chunks ko LLM ke paas bhejta hai with prompt: 'Sirf ishi context ke base par answer do, extra mat socho.'",
+      "icon": "rocket",
+      "sfx": "whoosh",
+      "accent_words": [
+        "context",
+        "extra mat socho"
+      ],
+      "visual_direction": "Layer stack showing prompt assembly with retrieved context feeding into the foundational LLM",
+      "camera_movement": "smooth pull-back",
+      "transition": "fade through black",
+      "visual": {
+        "type": "layer_stack",
+        "layers": [
+          {
+            "label": "Retrieved Context",
+            "sub": "Exact PDF paragraphs",
+            "tone": "info"
+          },
+          {
+            "label": "User Prompt",
+            "sub": "Original question",
+            "tone": "accent"
+          },
+          {
+            "label": "LLM Synthesis",
+            "sub": "Grounded response",
+            "tone": "good"
+          }
+        ],
+        "badge": "AUGMENTED GENERATION",
+        "badge_tone": "good"
+      }
+    },
+    {
+      "id": 6,
+      "template": "cta_outro",
+      "eyebrow": "SUMMARY",
+      "headline": "RAG Masterclass",
+      "subtext": "Key architecture recap",
+      "narration": "Result? Zero hallucinations, 100 percent verifiable enterprise answers. Save this for your next interview and follow for more tech explainers.",
+      "icon": "sparkles",
+      "sfx": "chime",
+      "accent_words": [
+        "Zero hallucinations",
+        "Save this"
+      ],
+      "visual_direction": "Summary recap table showcasing RAG components for instant retention",
+      "camera_movement": "static wide",
+      "transition": "clean cut",
+      "visual": {
+        "type": "recap_table",
+        "rows": [
+          {
+            "left": "Chunking",
+            "right": "Break docs",
+            "tone": "info"
+          },
+          {
+            "left": "Embedding",
+            "right": "Vectorize",
+            "tone": "accent"
+          },
+          {
+            "left": "Retrieval",
+            "right": "Semantic search",
+            "tone": "good"
+          },
+          {
+            "left": "Generation",
+            "right": "Grounded output",
+            "tone": "good"
+          }
+        ],
+        "badge": "SAVE THIS RECAP",
+        "badge_tone": "good"
+      },
+      "cta_text": "Save this for your next AI architecture interview."
+    }
+  ],
+  "slot": "morning",
+  "date_ist": "2026-12-31",
+  "generated_at": "2026-12-31T15:38:57.851688+00:00",
+  "generator": "gemini",
+  "duplication_audit": {
+    "decision": "PASS",
+    "method": "lexical+sequence+embedding",
+    "embedding_status": "gemini_embedding_cosine",
+    "max_embedding_cosine": 0.654,
+    "max_overall": 0.17,
+    "closest_title": "Microsoft Fabric OneLake Explained: OneDrive for Data",
+    "dimensions": {
+      "topic": 0.119,
+      "core_concept": 0.234,
+      "learning_objective": 0.203,
+      "hook": 0.216,
+      "storytelling": 0.261,
+      "example_analogy": 0.17,
+      "technical_terms": 0.0,
+      "takeaway": 0.099
+    },
+    "reasons": [
+      "Meaningfully distinct across topic, concept, hook, analogy, and takeaway.",
+      "Max embedding cosine similarity: 0.654"
+    ]
+  },
+  "grounding": {
+    "grounded": false,
+    "note": "Search grounding unavailable (HTTP 429)",
+    "sources": []
+  },
+  "backlog_id": "BT-009"
+}

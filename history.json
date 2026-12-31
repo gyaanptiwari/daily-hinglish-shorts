@@ -87,5 +87,29 @@
     "main_takeaway": "OneLake creates a single virtual data lake across clouds using zero-copy shortcuts.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2026-12-31_morning_microsoft-fabric-onelake-explained.json"
+  },
+  {
+    "date": "2026-12-31",
+    "slot": "morning",
+    "title": "How RAG Stops LLMs From Hallucinating Company Answers",
+    "slug": "how-rag-stops-llm-hallucinations",
+    "domain": "Artificial Intelligence & Generative AI",
+    "category": "ai",
+    "core_concept": "Retrieval-Augmented Generation (RAG) architecture for LLM grounding",
+    "learning_objective": "Understand how chunking, vector embeddings, and semantic search ground LLM outputs in private documents to eliminate hallucinations.",
+    "hook": "Aapka company LLM confidence ke sath galat HR policies kyun bata deta hai?",
+    "creative_style": "PROBLEM-SOLUTION",
+    "storytelling_angle": "Solving the classic enterprise problem where an LLM confidently hallucinates wrong answers about company HR policies.",
+    "analogy_or_example": "An open-book exam where the student isn't allowed to memorize textbooks, but is given the exact reference manual during the test.",
+    "key_terms": [
+      "LLM",
+      "RAG",
+      "Vector Database",
+      "Embeddings",
+      "Chunking"
+    ],
+    "main_takeaway": "RAG gives LLMs an open-book exam by searching private vector embeddings before generating the final answer.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2026-12-31_morning_how-rag-stops-llm-hallucinations.json"
   }
 ]

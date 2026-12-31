@@ -13,6 +13,19 @@
     "status": "READY"
   },
   {
+    "run_id": "2026-12-31_morning_how-rag-stops-llm-hallucinations",
+    "date": "2026-12-31",
+    "slot": "morning",
+    "slot_time_ist": "01:00 AM IST",
+    "domain": "Artificial Intelligence & Generative AI",
+    "creative_style": "PROBLEM-SOLUTION",
+    "visual_style": "halftone-dossier",
+    "audience_level": "intermediate",
+    "title": "How RAG Stops LLMs From Hallucinating Company Answers",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
     "date": "2026-12-31",
     "slot": "afternoon",
