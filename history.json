@@ -111,5 +111,29 @@
     "main_takeaway": "RAG gives LLMs an open-book exam by searching private vector embeddings before generating the final answer.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2026-12-31_morning_how-rag-stops-llm-hallucinations.json"
+  },
+  {
+    "date": "2027-01-01",
+    "slot": "morning",
+    "title": "Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu",
+    "slug": "delta-lake-acid-transactions-explained",
+    "domain": "Databricks",
+    "category": "databricks",
+    "core_concept": "Delta Lake ACID transactions using Parquet data files and JSON transaction logs",
+    "learning_objective": "Understand how Parquet plus a JSON Delta Log enables ACID guarantees on cloud object storage.",
+    "hook": "Cloud object storage par data write karte waqt partial failure se data corrupt ho gaya? Let's fix it!",
+    "creative_style": "EDUCATIONAL",
+    "storytelling_angle": "Solving the classic data lake corruption nightmare caused by concurrent writes on raw Parquet files.",
+    "analogy_or_example": "Like an accountant keeping a strict ledger (Delta Log) next to a massive warehouse of files (Parquet).",
+    "key_terms": [
+      "Delta Lake",
+      "Delta Log",
+      "ACID Transactions",
+      "Parquet",
+      "Object Storage"
+    ],
+    "main_takeaway": "Delta Lake adds ACID reliability to cloud object storage using immutable Parquet files and an ordered JSON transaction log.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2027-01-01_morning_delta-lake-acid-transactions-explained.json"
   }
 ]

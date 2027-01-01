@@ -1,5 +1,18 @@
 [
   {
+    "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
+    "date": "2027-01-01",
+    "slot": "morning",
+    "slot_time_ist": "01:00 AM IST",
+    "domain": "Databricks",
+    "creative_style": "EDUCATIONAL",
+    "visual_style": "tech-hybrid-reel",
+    "audience_level": "beginner",
+    "title": "Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2026-12-31_morning_microsoft-fabric-onelake-explained",
     "date": "2026-12-31",
     "slot": "morning",

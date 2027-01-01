@@ -1,5 +1,14 @@
 [
   {
+    "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
+    "date": "2027-01-01",
+    "domain": "Databricks",
+    "topic": "Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu",
+    "grounded": false,
+    "grounding_note": "Search grounding unavailable (HTTP 429)",
+    "source_urls": []
+  },
+  {
     "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
     "date": "2026-12-31",
     "domain": "Database Management & SQL",
