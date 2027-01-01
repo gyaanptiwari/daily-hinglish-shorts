@@ -159,7 +159,7 @@ def update_content_db(run_id: str, meta: dict, script: dict) -> None:
         "run_id": run_id,
         "date": date_str,
         "slot": slot,
-        "slot_time_ist": "01:00 AM IST" if slot == "morning" else "01:00 PM IST",
+        "slot_time_ist": "01:00 AM IST" if slot == "morning" else "11:00 AM IST",
         "domain": script.get("domain", ""),
         "creative_style": script.get("creative_style", ""),
         "visual_style": meta.get("style", ""),

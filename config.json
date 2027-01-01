@@ -21,7 +21,7 @@
   "allow_natural_cta": true,
   "daily_slots": {
     "morning": { "time_ist": "01:00 AM IST", "cron_utc": "30 19 * * *", "role": "Fundamental / Concept / Evergreen" },
-    "afternoon": { "time_ist": "01:00 PM IST", "cron_utc": "30 7 * * *", "role": "Advanced / Comparison / Practical / Trending" }
+    "afternoon": { "time_ist": "11:00 AM IST", "cron_utc": "30 5 * * *", "role": "Advanced / Comparison / Practical / Trending" }
   },
   "video": {
     "width": 1080,

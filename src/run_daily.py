@@ -90,7 +90,7 @@ def main() -> None:
     src_group.add_argument("--script", type=Path, help="Path to an existing scene-wise JSON script.")
     src_group.add_argument("--generate", action="store_true", help="Auto-generate a fresh script via Gemini/OpenAI API.")
     parser.add_argument("--topic", help="Optional topic prompt when using --generate.")
-    parser.add_argument("--slot", choices=["auto", "morning", "afternoon"], default="auto", help="Daily schedule slot (morning=1 AM IST, afternoon=1 PM IST).")
+    parser.add_argument("--slot", choices=["auto", "morning", "afternoon"], default="auto", help="Daily schedule slot (morning=1 AM IST, afternoon=11 AM IST).")
     parser.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
     parser.add_argument(
         "--style",

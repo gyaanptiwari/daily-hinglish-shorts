@@ -1,6 +1,6 @@
 # Daily Hinglish Tech Shorts Factory
 
-Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **technology education & explainers** in natural **Hinglish**, publishing **2 complementary Shorts/Reels per day** via **GitHub Actions** at **1:00 AM IST** (`morning`) and **1:00 PM IST** (`afternoon`).
+Automated end-to-end vertical video pipeline (`1080×1920`, 30 fps) for **technology education & explainers** in natural **Hinglish**, publishing **2 complementary Shorts/Reels per day** via **GitHub Actions** at **1:00 AM IST** (`morning`) and **11:00 AM IST** (`afternoon`).
 
 ## Primary Tech Domains (10)
 1. Artificial Intelligence & Generative AI
@@ -55,7 +55,7 @@ Every render checks:
 ## Split Daily Schedule (GitHub Actions)
 Workflow: `.github/workflows/daily-shorts.yml`
 - **Slot 1 (`morning`):** `cron: '30 19 * * *'` (**1:00 AM IST**) — Fundamental / Concept / Evergreen
-- **Slot 2 (`afternoon`):** `cron: '30 7 * * *'` (**1:00 PM IST**) — Advanced / Comparison / Practical / Trending
+- **Slot 2 (`afternoon`):** `cron: '30 5 * * *'` (**11:00 AM IST**) — Advanced / Comparison / Practical / Trending
 
 *(Note: GitHub Actions free-tier cron schedules can occasionally experience start-time jitter during peak UTC hours.)*
 
@@ -79,7 +79,7 @@ python3 src/tracker.py mark-uploaded <slug> --url "https://youtube.com/shorts/..
 ## Repo Structure
 ```
 daily-hinglish-shorts/
-├── .github/workflows/daily-shorts.yml   # Split 1 AM / 1 PM IST cloud schedule
+├── .github/workflows/daily-shorts.yml   # Split 1 AM / 11 AM IST cloud schedule
 ├── config.json                          # 10 domains, slots, TTS, bgm_volume=0.045, dedup/grounding
 ├── history.json                         # Enriched 8-dimension originality history
 ├── TRACKER.md / tracker.csv / .json     # Content_Log dashboard

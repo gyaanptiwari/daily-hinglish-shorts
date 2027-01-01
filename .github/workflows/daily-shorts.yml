@@ -5,12 +5,12 @@ on:
     # Split 2x/day schedule (IST = UTC+5:30):
     # Slot 1 (morning):   01:00 AM IST = 19:30 UTC (Fundamental / Concept / Evergreen)
     - cron: '30 19 * * *'
-    # Slot 2 (afternoon): 01:00 PM IST = 07:30 UTC (Advanced / Comparison / Practical / Trending)
-    - cron: '30 7 * * *'
+    # Slot 2 (afternoon): 11:00 AM IST = 05:30 UTC (Advanced / Comparison / Practical / Trending)
+    - cron: '30 5 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Daily slot (auto detects morning 1 AM IST / afternoon 1 PM IST)'
+        description: 'Daily slot (auto detects morning 1 AM IST / afternoon 11 AM IST)'
         type: choice
         options:
           - auto

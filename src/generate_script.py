@@ -3,7 +3,7 @@
 Upgraded for the Elite Technology Content Strategist & Creative Director spec:
   - 10 primary tech domains (AI/GenAI, Databases & SQL, Software Eng, Data Eng, Data Science/ML,
     Microsoft Fabric, Databricks, Cloud & Distributed Systems, Data Architecture, Emerging Tech)
-  - 2 split daily slots: morning (01:00 AM IST, fundamental/evergreen) & afternoon (01:00 PM IST,
+  - 2 split daily slots: morning (01:00 AM IST, fundamental/evergreen) & afternoon (11:00 AM IST,
     advanced/comparison/practical/trending) with complementary pairing against same-day history
   - 60–90s duration target (~130–190 spoken Hinglish words across 7–8 scenes)
   - 7 creative styles (avoiding repeating Slot 1's style in Slot 2)
@@ -315,8 +315,8 @@ def resolve_slot(slot: str = "auto") -> str:
     if slot in ("morning", "afternoon"):
         return slot
     utc_hour = dt.datetime.now(dt.timezone.utc).hour
-    # 1:00 AM IST = 19:30 UTC; 1:00 PM IST = 07:30 UTC
-    if utc_hour >= 14 or utc_hour < 2:
+    # 1:00 AM IST = 19:30 UTC; 11:00 AM IST = 05:30 UTC
+    if utc_hour >= 13 or utc_hour < 2:
         return "morning"
     return "afternoon"
 
@@ -795,7 +795,7 @@ def generate_script(topic: str | None = None, provider: str = "auto", slot: str 
     slot_role = (
         "SLOT 1 (MORNING, 01:00 AM IST): Fundamental concept, evergreen architecture, or clear beginner-to-intermediate mental model."
         if active_slot == "morning"
-        else "SLOT 2 (AFTERNOON, 01:00 PM IST): Advanced concept, head-to-head comparison, practical production use case, or trending platform update — complementing Slot 1 without repeating it."
+        else "SLOT 2 (AFTERNOON, 11:00 AM IST): Advanced concept, head-to-head comparison, practical production use case, or trending platform update — complementing Slot 1 without repeating it."
     )
 
     backlog_picks, least_used = _pick_backlog_candidates(active_slot, history)
