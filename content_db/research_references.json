@@ -9,6 +9,15 @@
     "source_urls": []
   },
   {
+    "run_id": "2027-01-01_morning_batch-vs-streaming-pipelines",
+    "date": "2027-01-01",
+    "domain": "Data Engineering",
+    "topic": "Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi?",
+    "grounded": false,
+    "grounding_note": "Disabled",
+    "source_urls": []
+  },
+  {
     "run_id": "2026-12-31_afternoon_sql-cte-vs-temp-table-vs-subquery",
     "date": "2026-12-31",
     "domain": "Database Management & SQL",

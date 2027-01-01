@@ -13,6 +13,19 @@
     "status": "READY"
   },
   {
+    "run_id": "2027-01-01_morning_batch-vs-streaming-pipelines",
+    "date": "2027-01-01",
+    "slot": "morning",
+    "slot_time_ist": "01:00 AM IST",
+    "domain": "Data Engineering",
+    "creative_style": "PROBLEM-SOLUTION",
+    "visual_style": "halftone-dossier",
+    "audience_level": "beginner",
+    "title": "Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi?",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2026-12-31_morning_microsoft-fabric-onelake-explained",
     "date": "2026-12-31",
     "slot": "morning",

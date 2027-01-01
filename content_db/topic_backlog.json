@@ -139,8 +139,8 @@
     "topic": "Batch vs Streaming pipelines: why not stream everything in real time?",
     "core_concept": "Latency vs cost and complexity trade-off",
     "learning_objective": "Decide between scheduled batch ETL and event streaming based on business SLA",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2027-01-01_morning_batch-vs-streaming-pipelines"
   },
   {
     "id": "BT-014",

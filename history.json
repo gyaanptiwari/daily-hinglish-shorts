@@ -135,5 +135,30 @@
     "main_takeaway": "Delta Lake adds ACID reliability to cloud object storage using immutable Parquet files and an ordered JSON transaction log.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2027-01-01_morning_delta-lake-acid-transactions-explained.json"
+  },
+  {
+    "date": "2027-01-01",
+    "slot": "morning",
+    "title": "Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi?",
+    "slug": "batch-vs-streaming-pipelines",
+    "domain": "Data Engineering",
+    "category": "data",
+    "core_concept": "Batch vs Stream Processing trade-offs based on business SLA",
+    "learning_objective": "Learn when to choose scheduled batch ETL versus real-time event streaming based on latency, cost, and complexity trade-offs.",
+    "hook": "Har data pipeline ko real-time banana ek mahanga mistake ho sakta hai!",
+    "creative_style": "PROBLEM-SOLUTION",
+    "storytelling_angle": "Debunking the myth that real-time streaming is always better than scheduled batch processing.",
+    "analogy_or_example": "Comparing daily bulk shipping of goods versus sending individual items via instant courier.",
+    "key_terms": [
+      "Batch Processing",
+      "Stream Processing",
+      "SLA",
+      "ETL",
+      "Latency",
+      "Throughput"
+    ],
+    "main_takeaway": "Real-time streaming gives low latency but high cost; batch processing handles high volume cheaply when delay is acceptable.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2027-01-01_morning_batch-vs-streaming-pipelines.json"
   }
 ]

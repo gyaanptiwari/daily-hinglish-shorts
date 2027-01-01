@@ -1,9 +1,10 @@
 # Daily Hinglish Tech Shorts — Content Log
 
-**Total:** 11 · **Ready to Upload:** 8 · **Uploaded:** 3 · **Failed:** 0
+**Total:** 12 · **Ready to Upload:** 8 · **Uploaded:** 4 · **Failed:** 0
 
 | Date | Slot | Domain | Visual | Mode | Dedup | Status | Title | Dur | Size | Video | Kits |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| 2027-01-01 | `morning` | Data Engineering | `halftone-dossier` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/KWuibHIHnd8) | Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi? | 30.8s | 21.5 MB | `output/2027-01-01_morning_batch-vs-streaming-pipelines.mp4` | `output/2027-01-01_morning_batch-vs-streaming-pipelines_UPLOAD_KIT.txt` |
 | 2027-01-01 | `morning` | Databricks | `tech-hybrid-reel` | EDUCATIONAL | `PASS` | [YT](https://youtube.com/shorts/ihVK5x5fw4c) | Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu | 42.3s | 3.3 MB | `output/2027-01-01_morning_delta-lake-acid-transactions-explained.mp4` | `output/2027-01-01_morning_delta-lake-acid-transactions-explained_UPLOAD_KIT.txt` |
 | 2026-12-31 | `morning` | Artificial Intellige | `halftone-dossier` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/tGvADDZgpfU) | How RAG Stops LLMs From Hallucinating Company Answers | 47.2s | 30.7 MB | `output/2026-12-31_morning_how-rag-stops-llm-hallucinations.mp4` | `output/2026-12-31_morning_how-rag-stops-llm-hallucinations_UPLOAD_KIT.txt` |
 | 2026-12-31 | `morning` | Microsoft Fabric | `tech-hybrid-reel` | EDUCATIONAL | `PASS` | [YT](https://youtube.com/shorts/r3rNPhaAHNQ) | Microsoft Fabric OneLake Explained: OneDrive for Data | 53.1s | 4.0 MB | `output/2026-12-31_morning_microsoft-fabric-onelake-explained.mp4` | `output/2026-12-31_morning_microsoft-fabric-onelake-explained_UPLOAD_KIT.txt` |

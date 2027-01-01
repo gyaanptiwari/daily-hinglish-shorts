@@ -1,0 +1,362 @@
+{
+  "title": "Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi?",
+  "alt_titles": [
+    "Batch vs Stream Processing: Kab Kya Use Karein?",
+    "Real-Time Data Pipelines Ki Hidden Cost Kya Hai?"
+  ],
+  "slug": "batch-vs-streaming-pipelines",
+  "domain": "Data Engineering",
+  "category": "data",
+  "audience_level": "beginner",
+  "creative_style": "PROBLEM-SOLUTION",
+  "core_concept": "Batch vs Stream Processing trade-offs based on business SLA",
+  "learning_objective": "Learn when to choose scheduled batch ETL versus real-time event streaming based on latency, cost, and complexity trade-offs.",
+  "storytelling_angle": "Debunking the myth that real-time streaming is always better than scheduled batch processing.",
+  "analogy_or_example": "Comparing daily bulk shipping of goods versus sending individual items via instant courier.",
+  "key_terms": [
+    "Batch Processing",
+    "Stream Processing",
+    "SLA",
+    "ETL",
+    "Latency",
+    "Throughput"
+  ],
+  "main_takeaway": "Real-time streaming gives low latency but high cost; batch processing handles high volume cheaply when delay is acceptable.",
+  "hook_line": "Har data pipeline ko real-time banana ek mahanga mistake ho sakta hai!",
+  "cta_text": "Save this for your next data architecture interview.",
+  "bgm": "wonder",
+  "episode_tag": "TECH EXPLAINER #11",
+  "estimated_duration_sec": 75,
+  "description": "Understand why data engineers don't stream everything in real time. Learn the core trade-offs between batch ETL and event streaming.",
+  "hashtags": [
+    "#techshorts",
+    "#dataengineering",
+    "#hinglish",
+    "#softwareengineering",
+    "#datapipelines",
+    "#bigdata",
+    "#apachekafka",
+    "#etl",
+    "#cloudcomputing",
+    "#systemdesign",
+    "#techeducation",
+    "#datastreaming"
+  ],
+  "pinned_comment": "Aapke project mein batch pipeline use hoti hai ya streaming? Comments mein batao!",
+  "keywords": [
+    "batch vs stream processing",
+    "data engineering pipelines",
+    "real time vs batch ETL",
+    "streaming data architecture",
+    "Hinglish tech explainer"
+  ],
+  "visual_direction": {
+    "mood": "Crisp technical architecture explainer with distinct batch vs stream flows",
+    "color_palette": "High-contrast dark ink with cyan stream nodes and amber batch blocks",
+    "lighting": "Flat crisp diagram clarity",
+    "typography": "Bold display sans + monospace labels",
+    "motion_graphics": "Pipeline flow transitions showing batch intervals vs continuous event streams"
+  },
+  "sound_design": {
+    "music_mood": "Subtle ambient electronic bed",
+    "sfx_plan": "Impact on hook, soft whoosh on pipeline switches, chime on summary",
+    "music_intensity": "Very low under clear voiceover"
+  },
+  "thumbnail_concept": {
+    "main_visual": "Split pipeline showing scheduled batch trucks on left vs instant streaming pipes on right",
+    "headline": "Batch vs Stream Processing",
+    "composition": "Center split compare graphic, clean margins",
+    "color_direction": "Amber vs Cyan high-contrast accents",
+    "curiosity_element": "Cost warning indicator on real-time stream"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "DATA ENGINEERING",
+      "headline": "Real-Time Sab Kuch Kyun Nahi?",
+      "subtext": "The myth of streaming everything",
+      "narration": "Har data pipeline ko real-time banana ek mahanga mistake ho sakta hai!",
+      "icon": "bolt",
+      "sfx": "impact",
+      "accent_words": [
+        "real-time",
+        "mahanga mistake"
+      ],
+      "visual_direction": "Split view showing 24/7 streaming vs daily batch",
+      "camera_movement": "steady push-in",
+      "transition": "clean cut",
+      "visual": {
+        "type": "split_compare",
+        "left": {
+          "title": "STREAMING",
+          "tag": "High Cost",
+          "items": [
+            "24/7 compute cluster",
+            "Low latency (ms)"
+          ]
+        },
+        "right": {
+          "title": "BATCH ETL",
+          "tag": "Cost Effective",
+          "items": [
+            "Scheduled jobs",
+            "High throughput"
+          ]
+        },
+        "badge": "CHOOSE BY BUSINESS SLA",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 2,
+      "template": "fact_card",
+      "eyebrow": "BATCH PROCESSING",
+      "headline": "Daily Bulk Shipping",
+      "subtext": "Scheduled data loads",
+      "narration": "Socho, agar aapko warehouse ka daily stock report chahiye, toh raat ko ek baar batch run karna kaafi hai.",
+      "icon": "clock",
+      "sfx": "whoosh",
+      "accent_words": [
+        "batch run",
+        "kaafi hai"
+      ],
+      "visual_direction": "Pipeline flow showing scheduled hourly or nightly runs",
+      "camera_movement": "pan right",
+      "transition": "smooth slide",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "Source DB",
+            "sub": "Raw Tables",
+            "tone": "info"
+          },
+          {
+            "label": "Airflow Scheduler",
+            "sub": "Runs at 2 AM",
+            "tag": "Batch",
+            "tone": "good"
+          },
+          {
+            "label": "Data Warehouse",
+            "sub": "Aggregated Reports",
+            "tone": "accent"
+          }
+        ],
+        "badge": "SCHEDULED ETL JOBS",
+        "badge_tone": "good"
+      }
+    },
+    {
+      "id": 3,
+      "template": "reveal_twist",
+      "eyebrow": "STREAM PROCESSING",
+      "headline": "Instant Courier",
+      "subtext": "Event-driven architecture",
+      "narration": "Lekin agar aapka use-case fraud detection ya live payment alert ka hai, toh har millisecond matter karta hai.",
+      "icon": "flame",
+      "sfx": "pop",
+      "accent_words": [
+        "fraud detection",
+        "millisecond"
+      ],
+      "visual_direction": "Kafka streaming topic consuming events instantly",
+      "camera_movement": "zoom in",
+      "transition": "fast cut",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "User Swipe",
+            "sub": "Event Click",
+            "tone": "warn"
+          },
+          {
+            "label": "Kafka Topic",
+            "sub": "Event Stream",
+            "tag": "Real-time",
+            "tone": "accent"
+          },
+          {
+            "label": "Fraud Engine",
+            "sub": "Instant Alert",
+            "tone": "good"
+          }
+        ],
+        "badge": "LOW LATENCY STREAM",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "THE TRADE-OFF",
+      "headline": "Cost vs Latency",
+      "subtext": "Engineering balance",
+      "narration": "Stream processing mein 24/7 compute chahiye, jo batch se kayi guna zyada costly hota hai.",
+      "icon": "mountain",
+      "sfx": "none",
+      "accent_words": [
+        "24/7 compute",
+        "costly"
+      ],
+      "visual_direction": "Bar graph showing compute cost comparison",
+      "camera_movement": "pan up",
+      "transition": "fade",
+      "visual": {
+        "type": "metric_bars",
+        "bars": [
+          {
+            "label": "Batch Cost",
+            "pct": 25,
+            "val": "Low",
+            "tone": "good"
+          },
+          {
+            "label": "Stream Cost",
+            "pct": 85,
+            "val": "High",
+            "tone": "warn"
+          }
+        ],
+        "badge": "INFRASTRUCTURE COST GAP",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 5,
+      "template": "fact_card",
+      "eyebrow": "ARCHITECTURE RULE",
+      "headline": "Kab Kya Choose Karein?",
+      "subtext": "SLA-driven decision",
+      "narration": "Agar business ko result kal subah tak bhi chale, toh batch use karo aur paise bachao.",
+      "icon": "compass",
+      "sfx": "whoosh",
+      "accent_words": [
+        "batch use karo",
+        "paise bachao"
+      ],
+      "visual_direction": "Decision matrix comparing SLA requirements",
+      "camera_movement": "steady",
+      "transition": "clean cut",
+      "visual": {
+        "type": "decision_matrix",
+        "columns": [
+          "Requirement",
+          "Best Choice"
+        ],
+        "rows": [
+          {
+            "metric": "Hourly Reports",
+            "values": [
+              "Batch ETL"
+            ],
+            "tones": [
+              "good"
+            ]
+          },
+          {
+            "metric": "Live Tracking",
+            "values": [
+              "Streaming"
+            ],
+            "tones": [
+              "warn"
+            ]
+          },
+          {
+            "metric": "Cost Optimization",
+            "values": [
+              "Batch"
+            ],
+            "tones": [
+              "good"
+            ]
+          }
+        ],
+        "badge": "ARCHITECTURE DECISION GUIDE",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 6,
+      "template": "cta_outro",
+      "eyebrow": "SUMMARY",
+      "headline": "Match SLA To Architecture",
+      "subtext": "Smart data engineering",
+      "narration": "SLA ke hisaab se architecture choose karo, hype ke nahi. Save this for your next interview!",
+      "icon": "rocket",
+      "sfx": "chime",
+      "accent_words": [
+        "SLA ke hisaab se",
+        "hype ke nahi"
+      ],
+      "visual_direction": "Recap table summarizing Batch vs Streaming",
+      "camera_movement": "pull back",
+      "transition": "fade out",
+      "visual": {
+        "type": "recap_table",
+        "rows": [
+          {
+            "left": "Batch",
+            "right": "Scheduled & Cost-effective",
+            "tone": "good"
+          },
+          {
+            "left": "Streaming",
+            "right": "Instant & Expensive",
+            "tone": "warn"
+          },
+          {
+            "left": "Rule",
+            "right": "Match to Business SLA",
+            "tone": "accent"
+          }
+        ],
+        "badge": "SAVE FOR YOUR NEXT INTERVIEW",
+        "badge_tone": "good"
+      },
+      "cta_text": "Save this for your next data architecture interview."
+    }
+  ],
+  "slot": "morning",
+  "date_ist": "2027-01-01",
+  "generated_at": "2027-01-01T15:59:30.022604+00:00",
+  "generator": "gemini",
+  "duplication_audit": {
+    "decision": "PASS",
+    "method": "lexical+sequence+embedding",
+    "embedding_status": "gemini_embedding_cosine",
+    "max_embedding_cosine": 0.688,
+    "max_overall": 0.158,
+    "closest_title": "Aapki body ka yeh secret EMP proof zone! Wait, really?!",
+    "dimensions": {
+      "topic": 0.15,
+      "core_concept": 0.166,
+      "learning_objective": 0.0,
+      "hook": 0.0,
+      "storytelling": 0.0,
+      "example_analogy": 0.0,
+      "technical_terms": 0.0,
+      "takeaway": 0.0
+    },
+    "reasons": [
+      "Meaningfully distinct across topic, concept, hook, analogy, and takeaway.",
+      "Max embedding cosine similarity: 0.688"
+    ]
+  },
+  "grounding": {
+    "grounded": false,
+    "note": "Disabled",
+    "sources": []
+  },
+  "backlog_id": "BT-013"
+}
