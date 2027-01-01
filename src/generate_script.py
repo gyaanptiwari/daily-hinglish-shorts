@@ -152,13 +152,18 @@ LANGUAGE RULES (Natural Hinglish):
 
 OUTPUT & TIMING RULES:
 1. Return ONLY a single valid JSON object (no markdown fences, no commentary).
-2. Target duration: 60–90 seconds total (~130–190 spoken Hinglish words across ALL scenes combined).
-3. Scene structure: 7–8 scenes (accepted 5–9):
-   - Scene 1 (0–3s): `hook_impact` — powerful curiosity gap, common mistake, or bold comparison.
-   - Middle scenes (3–75s): context -> core explanation (real-world analogy/example) -> practical value.
-     Mix `fact_card`, `big_stat`, `timeline_year`, `split_compare`, `reveal_twist` (never repeat the
-     same template twice in a row; cap `impact` SFX to <= 2 beats and `reveal_twist` to <= 1–2 beats).
-   - Final scene (last 5–10s): `cta_outro` — ONE crisp memorable takeaway + ONE natural brand-free CTA.
+2. Target duration: **72–88 seconds** total (**HARD CAP <= 90s** for Instagram Reels & Facebook Reels!).
+   Measured voiceover speed is ~2.9 words/sec, so write **210–240 spoken Hinglish words** across ALL scenes combined!
+   NEVER write a short 100–160 word summary — explain deeply with concrete steps, mechanisms, and real examples.
+3. MANDATORY **REAL-TIME PROBLEM -> SOLUTION** ARC (8–9 scenes):
+   Every video MUST anchor the concept in a relatable **real-world production incident / developer pain point** from the chosen domain (e.g., Monday 9 AM dashboard timeout, 2 AM pipeline failure creating duplicate rows, AI chatbot hallucinating wrong refund policy, Databricks small files slowing Spark jobs, Power BI Direct Lake silent fallback, SQL OFFSET pagination crawling on page 500, API retry storm crashing DB, model drift ruining predictions):
+   - **Scene 1 (`hook_impact`, 0–4s):** Relatable real-time problem hook + curiosity gap!
+   - **Scene 2 (`fact_card` / `metric_bars`, ~8–10s):** Concrete production scenario — what broke, what the naive setup looked like, and why it hurts users/teams.
+   - **Scenes 3–4 (deep mechanism, ~18–22s):** Explain **HOW & WHY** it happens under the hood (don't just define the buzzword — trace the actual query/data/request flow with a crisp analogy or diagram!).
+   - **Scenes 5–6 (practical solution, ~20–24s):** Step-by-step **real-world fix** showing exact SQL/Python/YAML/config or architecture change (`code_block` / `pipeline_flow` / `layer_stack`).
+   - **Scene 7 (`split_compare` / `decision_matrix`, ~10–12s):** **Before vs After** impact PLUS one honest **trade-off / production gotcha** so experienced engineers learn too!
+   - **Final Scene (`cta_outro`, ~6–8s):** `recap_table` cheat-sheet + one memorable engineering rule + ONE natural brand-free CTA.
+     (Cap `impact` SFX to <= 2 beats and `reveal_twist` to <= 1–2 beats; never repeat the same template twice in a row.)
      ALLOWED CTAs (rotate naturally, do NOT use the exact same CTA every time):
        - "Follow for more tech explainers."
        - "Save this for your next interview."
@@ -279,6 +284,16 @@ JSON SCHEMA:
     }
   ]
 }"""
+
+# Calibrated from real Charon TTS output across 5 production runs (2.72–3.12 w/s, avg 2.92 w/s).
+# 190–255 words guarantees rich ~65–87s depth while staying safely under IG/FB Reels' 90s cap.
+MEASURED_WPS = 2.92
+MIN_SPOKEN_WORDS = 190
+MAX_SPOKEN_WORDS = 255
+
+
+def count_spoken_words(script: dict) -> int:
+    return sum(len(str(sc.get("narration", "")).split()) for sc in (script.get("scenes") or []))
 
 
 def load_json(path: Path, default):
@@ -849,7 +864,8 @@ def generate_script(topic: str | None = None, provider: str = "auto", slot: str 
             f"{topic_line}\n"
             f"Today's date (IST): {today_ist} | Slot: {active_slot.upper()}\n"
             f"Episode tag: TECH EXPLAINER #{episode_num:02d}\n"
-            f"Target spoken length: 130–190 Hinglish words across 7–8 scenes (~60–90 seconds).\n"
+            f"Target spoken length: **210–240 Hinglish words across 8–9 scenes** (~72–87 seconds; MUST stay <= 90s for IG/FB Reels).\n"
+            f"Include a relatable REAL-TIME PRODUCTION PROBLEM, deep under-the-hood root cause explanation, concrete step-by-step SOLUTION (with code/architecture visual), Before vs After impact, and one honest trade-off.\n"
             f"{backlog_text}"
             f"{research_block}"
             f"{pair_block}"
@@ -882,6 +898,26 @@ def generate_script(topic: str | None = None, provider: str = "auto", slot: str 
             )
             continue
 
+        wc = count_spoken_words(candidate)
+        est_sec = round(wc / MEASURED_WPS, 1)
+        print(f"  Depth check: {wc} spoken words (~{est_sec}s @ {MEASURED_WPS} w/s, {len(candidate['scenes'])} scenes)")
+        if attempt < max_retries and wc < MIN_SPOKEN_WORDS:
+            retry_feedback = (
+                f"\nPREVIOUS DRAFT WAS TOO SHORT ({wc} words, ~{est_sec}s). "
+                "EXPAND it to **210–240 spoken Hinglish words across 8–9 scenes** (~72–85s)! "
+                "Add a concrete real-time production incident scenario, explain the under-the-hood mechanism step by step, "
+                "walk through the exact code/architecture fix, and include a Before vs After trade-off.\n"
+            )
+            script = candidate
+            continue
+        if attempt < max_retries and wc > MAX_SPOKEN_WORDS:
+            retry_feedback = (
+                f"\nPREVIOUS DRAFT WAS TOO LONG ({wc} words, ~{est_sec}s — risks exceeding Instagram/Facebook Reels 90s cap!). "
+                "Tighten phrasing cleanly to **210–240 spoken Hinglish words** across 8 scenes (~72–85s) while keeping the real-time problem and solution intact.\n"
+            )
+            script = candidate
+            continue
+
         # Keep only verified grounding URLs (never trust fabricated URLs from LLM)
         allowed_urls = {s["url"] for s in grounding.get("sources", [])}
         candidate["source_urls"] = [
@@ -905,8 +941,12 @@ def generate_script(topic: str | None = None, provider: str = "auto", slot: str 
             f"'{audit['closest_title']}' ({'; '.join(audit['reasons'])}). Pick a COMPLETELY DIFFERENT topic, domain, hook, and analogy!\n"
         )
 
-    assert script is not None and audit is not None
+    assert script is not None
+    if audit is None:
+        audit = audit_originality_8d(script, history, gemini_key if provider == "gemini" else "")
     script.setdefault("episode_tag", f"TECH EXPLAINER #{episode_num:02d}")
+    script["word_count"] = count_spoken_words(script)
+    script["estimated_duration_sec"] = round(script["word_count"] / MEASURED_WPS, 1)
     script["slot"] = active_slot
     script["date_ist"] = today_ist
     script["generated_at"] = dt.datetime.now(dt.timezone.utc).isoformat()

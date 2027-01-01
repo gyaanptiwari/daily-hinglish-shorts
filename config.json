@@ -15,9 +15,9 @@
     "Emerging Technology Concepts"
   ],
   "language": "Hinglish (Natural conversational Hindi + English tech terms)",
-  "target_duration_sec": [60, 90],
-  "target_word_count": [130, 190],
-  "scene_count": [7, 8],
+  "target_duration_sec": [72, 88],
+  "target_word_count": [210, 240],
+  "scene_count": [8, 9],
   "allow_natural_cta": true,
   "daily_slots": {
     "morning": { "time_ist": "01:00 AM IST", "cron_utc": "30 19 * * *", "role": "Fundamental / Concept / Evergreen" },
@@ -70,6 +70,6 @@
     "gemini_model": "gemini-3.5-flash-lite",
     "openai_model": "gpt-4o-mini",
     "enable_search_grounding": true,
-    "dedup_max_retries": 3
+    "dedup_max_retries": 4
   }
 }

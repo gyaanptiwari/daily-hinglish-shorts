@@ -196,5 +196,115 @@
     "learning_objective": "Understand how MCP replaces N×M custom AI integrations with one USB-C-like standard",
     "status": "PLANNED",
     "used_run_id": ""
+  },
+  {
+    "id": "BT-019",
+    "domain": "Database Management & SQL",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Why OFFSET 50000 makes pagination crawl—and how Keyset Pagination fixes it",
+    "core_concept": "Keyset (cursor) pagination vs OFFSET full row discard",
+    "learning_objective": "Spot why high OFFSET scans and throws away rows, and replace it with indexed cursor WHERE id > last_id",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-020",
+    "domain": "Databricks",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: The Delta Lake Small File Problem slowing Spark jobs—and how OPTIMIZE + Auto Compaction fix it",
+    "core_concept": "Delta Lake file compaction and metadata overhead",
+    "learning_objective": "Diagnose thousands of tiny Parquet files causing slow reads and apply OPTIMIZE / Liquid Clustering or Auto Optimize",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-021",
+    "domain": "Microsoft Fabric",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Why Power BI Direct Lake silently falls back to slow DirectQuery—and how to prevent it",
+    "core_concept": "Direct Lake framing and fallback triggers in Fabric",
+    "learning_objective": "Identify fallback causes (unsupported DAX/views/SKU limits) and configure framing cleanly",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-022",
+    "domain": "Data Engineering",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Your 2 AM ETL job retried and created duplicate sales rows—how Idempotency fixes it",
+    "core_concept": "Idempotent pipelines with MERGE / upsert and partition overwrite",
+    "learning_objective": "Replace naive APPEND writes with MERGE or overwrite-by-partition so retries never double-count revenue",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-023",
+    "domain": "Artificial Intelligence & Generative AI",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Your RAG chatbot gives outdated refund rules—how metadata filtering and chunk re-indexing fix it",
+    "core_concept": "Stale vector embeddings and hybrid/metadata-filtered retrieval",
+    "learning_objective": "Debug stale RAG answers by adding document versioning, effective_date metadata filters, and incremental re-indexing",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-024",
+    "domain": "Software Engineering",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: The N+1 Query Bug crashing your API in production—and how JOIN / batch prefetch fixes it",
+    "core_concept": "ORM N+1 database round-trip explosion",
+    "learning_objective": "Recognize loops firing 1000 SQL queries per page load and collapse them into 1-2 queries with JOIN/IN prefetch",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-025",
+    "domain": "Cloud Computing & Distributed Systems",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: One slow microservice triggers a Retry Storm crashing the whole system—Exponential Backoff + Jitter fix",
+    "core_concept": "Thundering herd retry storms and backoff with jitter",
+    "learning_objective": "Break synchronized retries with exponential backoff, random jitter, and circuit breakers",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-026",
+    "domain": "Data Science & Machine Learning",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Your ML model accuracy dropped quietly after launch—Data Drift & Monitoring fix",
+    "core_concept": "Production data/concept drift detection and retraining triggers",
+    "learning_objective": "Explain why static models degrade as user behavior shifts and monitor feature distributions with scheduled retraining",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-027",
+    "domain": "Data Architecture & Analytics",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Finance and Sales dashboards show different Revenue numbers—Semantic Layer fix",
+    "core_concept": "Single source of truth via governed Semantic Layer / Metrics Layer",
+    "learning_objective": "Eliminate duplicated SQL KPI logic across BI tools by centralizing metric definitions in one governed layer",
+    "status": "PLANNED",
+    "used_run_id": ""
+  },
+  {
+    "id": "BT-028",
+    "domain": "Emerging Technology Concepts",
+    "level": "intermediate",
+    "slot_fit": "afternoon",
+    "topic": "Real-time problem: Why an AI Agent got stuck in an infinite tool-call loop burning API budget—Guardrails fix",
+    "core_concept": "Agent max-step caps, idempotent tools, and timeout/cost circuit breakers",
+    "learning_objective": "Prevent runaway agent loops with max_iterations, structured error feedback, and budget guards",
+    "status": "PLANNED",
+    "used_run_id": ""
   }
 ]

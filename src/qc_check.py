@@ -88,6 +88,15 @@ def audit_script(script: dict) -> list[dict]:
     else:
         checks.append(_check("CAPTION_ACCENTS", "low", "PASS", "Caption emphasis words populated."))
 
+    # 4. Explanation depth check (target 210–240 words -> ~72–87s @ ~2.9 w/s)
+    wc = sum(len(str(sc.get("narration", "")).split()) for sc in scenes)
+    if wc < 175:
+        checks.append(_check("WORD_COUNT_DEPTH", "med", "WARN", f"Only {wc} spoken words (<175 target; explanation may feel brief)."))
+    elif wc > 265:
+        checks.append(_check("WORD_COUNT_DEPTH", "med", "WARN", f"{wc} spoken words (>265; may push past 90s Reels cap)."))
+    else:
+        checks.append(_check("WORD_COUNT_DEPTH", "med", "PASS", f"{wc} spoken words (rich explainer depth)."))
+
     return checks
 
 
@@ -103,6 +112,12 @@ def audit_timeline(timeline: dict) -> list[dict]:
         checks.append(_check("MIN_SCENE_DUR", "med", "WARN", f"Choppy scene(s) <2.5s: {', '.join(short_scenes)}"))
     else:
         checks.append(_check("MIN_SCENE_DUR", "med", "PASS", "All body scenes >=2.5s pacing budget."))
+
+    total_dur = float(timeline.get("total_duration", 0) or 0)
+    if total_dur > 90.0:
+        checks.append(_check("REELS_90S_CAP", "high", "WARN", f"Duration {total_dur:.1f}s exceeds IG/FB Reels 90s limit."))
+    elif total_dur > 0:
+        checks.append(_check("REELS_90S_CAP", "high", "PASS", f"Duration {total_dur:.1f}s fits YT Shorts + IG/FB Reels (<=90s)."))
     return checks
 
 
