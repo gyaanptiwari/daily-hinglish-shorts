@@ -1,5 +1,18 @@
 [
   {
+    "run_id": "2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture",
+    "date": "2027-01-02",
+    "slot": "morning",
+    "slot_time_ist": "01:00 AM IST",
+    "domain": "Software Engineering",
+    "creative_style": "PROBLEM-SOLUTION",
+    "visual_style": "tech-hybrid-reel",
+    "audience_level": "intermediate",
+    "title": "REST API vs GraphQL vs gRPC: Kab kya use karein?",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
     "date": "2027-01-01",
     "slot": "morning",

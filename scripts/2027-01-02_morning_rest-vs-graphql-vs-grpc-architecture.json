@@ -1,0 +1,428 @@
+{
+  "title": "REST API vs GraphQL vs gRPC: Kab kya use karein?",
+  "alt_titles": [
+    "REST vs GraphQL vs gRPC: System Design Ke Teen Pillars",
+    "Kab Kounsa API Protocol Use Karein? Senior Dev Guide"
+  ],
+  "slug": "rest-vs-graphql-vs-grpc-architecture",
+  "domain": "Software Engineering",
+  "category": "software",
+  "audience_level": "intermediate",
+  "creative_style": "PROBLEM-SOLUTION",
+  "core_concept": "API protocol selection based on network payload, latency, and client coupling",
+  "learning_objective": "Master when to choose REST for standard CRUD, GraphQL for flexible client queries, and gRPC for high-speed microservices.",
+  "storytelling_angle": "Debugging a slow mobile app feed and backend microservice communication lag",
+  "analogy_or_example": "Ordering food at a restaurant: REST is a fixed menu, GraphQL is customizing every ingredient, and gRPC is a direct walkie-talkie to the chef.",
+  "key_terms": [
+    "REST",
+    "GraphQL",
+    "gRPC",
+    "Protocol Buffers",
+    "Over-fetching",
+    "HTTP/2"
+  ],
+  "main_takeaway": "Choose REST for public CRUD, GraphQL for frontend flexibility, and gRPC for internal low-latency microservices.",
+  "hook_line": "Mobile app ka dashboard load hone mein 4 seconds lag rahe hain? Galat API protocol chun liya hai!",
+  "cta_text": "Save this for your next system design interview.",
+  "bgm": "wonder",
+  "episode_tag": "TECH EXPLAINER #12",
+  "estimated_duration_sec": 81.5,
+  "description": "REST API, GraphQL, aur gRPC mein kya difference hai? Samajhiye kab kounsa API protocol use karna chahiye production mein aur kya hain unke trade-offs.",
+  "hashtags": [
+    "#softwareengineering",
+    "#systemdesign",
+    "#restapi",
+    "#graphql",
+    "#grpc",
+    "#backend",
+    "#microservices",
+    "#techshorts",
+    "#hinglish",
+    "#coding"
+  ],
+  "pinned_comment": "Aapke current project mein kaun sa API protocol use ho raha hai? REST, GraphQL ya gRPC?",
+  "keywords": [
+    "REST vs GraphQL vs gRPC",
+    "API protocols explained",
+    "microservices communication",
+    "system design interview"
+  ],
+  "visual_direction": {
+    "mood": "Clean engineering system architecture diagram and code comparison",
+    "color_palette": "Deep dark navy with neon blue, green, and amber code highlights",
+    "lighting": "Studio tech gradient",
+    "typography": "Sans-serif bold headers with monospace code blocks",
+    "motion_graphics": "Smooth slide transitions, protocol comparison tables, and network payload flow"
+  },
+  "sound_design": {
+    "music_mood": "Minimal atmospheric synth",
+    "sfx_plan": "Impact on hook, whoosh on protocol switch, chime on summary",
+    "music_intensity": "Low background bed"
+  },
+  "thumbnail_concept": {
+    "main_visual": "Three-way split showing REST JSON, GraphQL query, and gRPC binary packet streams",
+    "headline": "REST vs GraphQL vs gRPC",
+    "composition": "Centered tripartite comparison layout",
+    "color_direction": "Blue vs Green vs Orange accents",
+    "curiosity_element": "Binary vs Text payload size indicator"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "SYSTEM DESIGN",
+      "headline": "Mobile App Itna Slow Kyun Hai?",
+      "subtext": "Galat API protocol choose karna pad sakta hai bhari",
+      "narration": "Mobile app ka dashboard load hone mein four seconds lag rahe hain? Agar aapne galat API protocol choose kar liya hai, toh network over-fetching aur latency aapka app barbad kar degi.",
+      "icon": "bolt",
+      "sfx": "impact",
+      "accent_words": [
+        "slow",
+        "over-fetching",
+        "latency"
+      ],
+      "visual_direction": "Mobile screen showing endless loading spinner with red warning badge",
+      "camera_movement": "steady push-in",
+      "transition": "clean cut",
+      "visual": {
+        "type": "metric_bars",
+        "bars": [
+          {
+            "label": "REST Payload",
+            "pct": 85,
+            "val": "1.2 MB",
+            "tone": "warn"
+          },
+          {
+            "label": "GraphQL Payload",
+            "pct": 40,
+            "val": "450 KB",
+            "tone": "info"
+          },
+          {
+            "label": "gRPC Payload",
+            "pct": 15,
+            "val": "90 KB",
+            "tone": "good"
+          }
+        ],
+        "badge": "NETWORK PAYLOAD OVERHEAD",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 2,
+      "template": "fact_card",
+      "eyebrow": "THE 3 CONTENDERS",
+      "headline": "REST vs GraphQL vs gRPC",
+      "subtext": "Teen alag tools, teen alag problems ke liye",
+      "narration": "Production mein hamare paas teen main options hain: REST for standard resource CRUD, GraphQL for flexible client-driven queries, aur gRPC for lightning-fast internal microservices.",
+      "icon": "book",
+      "sfx": "whoosh",
+      "accent_words": [
+        "REST",
+        "GraphQL",
+        "gRPC"
+      ],
+      "visual_direction": "Three architecture pillars side-by-side with protocol icons",
+      "camera_movement": "pan right",
+      "transition": "smooth slide",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "REST",
+            "sub": "HTTP + JSON",
+            "tag": "Standard",
+            "tone": "info"
+          },
+          {
+            "label": "GraphQL",
+            "sub": "Single Endpoint",
+            "tag": "Flexible",
+            "tone": "accent"
+          },
+          {
+            "label": "gRPC",
+            "sub": "HTTP/2 + Protobuf",
+            "tag": "Fast",
+            "tone": "good"
+          }
+        ],
+        "badge": "API PROTOCOL SPECTRUM",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "REST API MECHANICS",
+      "headline": "REST: Simple Par Over-Fetching Problem",
+      "subtext": "Har resource ke liye alag endpoint",
+      "narration": "REST mein har resource ka apna HTTP endpoint hota hai jaise `/users` ya `/orders`. Yeh simple hai aur caching friendly hai. Lekin problem tab aati hai jab client ko sirf user ka naam chahiye, par REST poora 50 fields ka user object return kar deta hai.",
+      "icon": "flask",
+      "sfx": "none",
+      "accent_words": [
+        "endpoint",
+        "caching",
+        "over-fetching"
+      ],
+      "visual_direction": "Split view showing GET request URL and massive JSON response payload",
+      "camera_movement": "static",
+      "transition": "clean cut",
+      "visual": {
+        "type": "split_compare",
+        "left": {
+          "title": "PROS",
+          "tag": "EASY",
+          "items": [
+            "HTTP Caching support",
+            "Universal browser support"
+          ]
+        },
+        "right": {
+          "title": "CONS",
+          "tag": "HEAVY",
+          "items": [
+            "Over-fetching data",
+            "Multiple roundtrips needed"
+          ]
+        },
+        "badge": "REST TRADEOFFS",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "GRAPHQL DEEP DIVE",
+      "headline": "GraphQL: Exactly Jo Chahiye, Wahi Milega",
+      "subtext": "Client-driven single endpoint query",
+      "narration": "GraphQL is problem ka solution deta hai. Isme sirf ek single endpoint hota hai jahan client query bhejta hai ki mujhe exactly kaunse fields chahiye. Koi over-fetching nahi, ek hi request mein saara nested data mil jata hai.",
+      "icon": "sparkles",
+      "sfx": "whoosh",
+      "accent_words": [
+        "single endpoint",
+        "nested data"
+      ],
+      "visual_direction": "GraphQL query block fetching precise nested JSON fields",
+      "camera_movement": "subtle zoom",
+      "transition": "clean cut",
+      "visual": {
+        "type": "code_block",
+        "title": "GRAPHQL QUERY",
+        "language": "json",
+        "lines": [
+          {
+            "text": "{ user(id: 1) {",
+            "role": "normal"
+          },
+          {
+            "text": "    name",
+            "role": "good",
+            "note": "exact field"
+          },
+          {
+            "text": "    orders { total }",
+            "role": "good",
+            "note": "nested join"
+          },
+          {
+            "text": "} }",
+            "role": "normal"
+          }
+        ],
+        "badge": "CLIENT-DRIVEN PAYLOAD",
+        "badge_tone": "good"
+      }
+    },
+    {
+      "id": 5,
+      "template": "fact_card",
+      "eyebrow": "GRPC UNDER THE HOOD",
+      "headline": "gRPC: Binary Speed for Microservices",
+      "subtext": "Protocol Buffers aur HTTP/2 ka kamaal",
+      "narration": "Lekin agar aapko browser nahi, balki backend microservices ko aapas mein communicate karwana hai, toh REST ya GraphQL slow ho jayenge. Wahan kaam aata hai gRPC. Yeh JSON ki jagah Protobuf yaani Protocol Buffers use karta hai, jo compact binary format hai.",
+      "icon": "rocket",
+      "sfx": "whoosh",
+      "accent_words": [
+        "microservices",
+        "Protobuf",
+        "binary format"
+      ],
+      "visual_direction": "Binary stream bytes flowing between two backend microservices over HTTP/2",
+      "camera_movement": "pan left",
+      "transition": "clean cut",
+      "visual": {
+        "type": "code_block",
+        "title": "PROTOBUF DEFINITION",
+        "language": "yaml",
+        "lines": [
+          {
+            "text": "message UserRequest {",
+            "role": "normal"
+          },
+          {
+            "text": "    int32 user_id = 1;",
+            "role": "good",
+            "note": "binary field ID"
+          },
+          {
+            "text": "    string include_profile = 2;",
+            "role": "normal"
+          },
+          {
+            "text": "}",
+            "role": "normal"
+          }
+        ],
+        "badge": "SERIALIZED BINARY STREAM",
+        "badge_tone": "accent"
+      }
+    },
+    {
+      "id": 6,
+      "template": "fact_card",
+      "eyebrow": "ARCHITECTURE DECISION",
+      "headline": "Kab Kounsa Protocol Choose Karein?",
+      "subtext": "Production checklist for engineers",
+      "narration": "Toh rule kya hai? Public APIs aur standard CRUD ke liye REST use karo. Frontend-heavy apps jahan multiple data sources merge karne hain, wahan GraphQL best hai. Aur backend services ke beech ultra-low latency ke liye gRPC use karo.",
+      "icon": "compass",
+      "sfx": "chime",
+      "accent_words": [
+        "REST",
+        "GraphQL",
+        "gRPC"
+      ],
+      "visual_direction": "Decision matrix comparing REST, GraphQL, and gRPC across latency, complexity, and use case",
+      "camera_movement": "steady push-in",
+      "transition": "smooth slide",
+      "visual": {
+        "type": "decision_matrix",
+        "columns": [
+          "Protocol",
+          "Best For",
+          "Trade-off"
+        ],
+        "rows": [
+          {
+            "metric": "REST",
+            "values": [
+              "Public APIs",
+              "Caching complex"
+            ],
+            "tones": [
+              "info",
+              "warn"
+            ]
+          },
+          {
+            "metric": "GraphQL",
+            "values": [
+              "Frontend Apps",
+              "Query complexity"
+            ],
+            "tones": [
+              "good",
+              "warn"
+            ]
+          },
+          {
+            "metric": "gRPC",
+            "values": [
+              "Microservices",
+              "Browser support hard"
+            ],
+            "tones": [
+              "accent",
+              "warn"
+            ]
+          }
+        ],
+        "badge": "PROTOCOL SELECTION MATRIX",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "SUMMARY & RECAP",
+      "headline": "System Design Cheat-Sheet",
+      "subtext": "Quick reference for your next architecture review",
+      "narration": "Yeh cheat-sheet yaad rakho. REST simplicity deta hai, GraphQL flexibility deta hai, aur gRPC raw speed deta hai.",
+      "icon": "atom",
+      "sfx": "chime",
+      "accent_words": [
+        "simplicity",
+        "flexibility",
+        "speed"
+      ],
+      "visual_direction": "Final summary table highlighting REST, GraphQL, and gRPC core advantages",
+      "camera_movement": "static",
+      "transition": "fade out",
+      "visual": {
+        "type": "recap_table",
+        "rows": [
+          {
+            "left": "REST",
+            "right": "Simple & Caching",
+            "tone": "info"
+          },
+          {
+            "left": "GraphQL",
+            "right": "Flexible Queries",
+            "tone": "good"
+          },
+          {
+            "left": "gRPC",
+            "right": "Binary & Fast",
+            "tone": "accent"
+          }
+        ],
+        "badge": "SAVE FOR LATER",
+        "badge_tone": "good"
+      },
+      "cta_text": "Save this for your next system design interview."
+    }
+  ],
+  "word_count": 238,
+  "slot": "morning",
+  "date_ist": "2027-01-02",
+  "generated_at": "2027-01-02T00:56:28.792664+00:00",
+  "generator": "gemini",
+  "duplication_audit": {
+    "decision": "PASS",
+    "method": "lexical+sequence+embedding",
+    "embedding_status": "gemini_embedding_cosine",
+    "max_embedding_cosine": 0.691,
+    "max_overall": 0.211,
+    "closest_title": "SQL CTE vs Temp Table vs Subquery: Kab kya use karein?",
+    "dimensions": {
+      "topic": 0.429,
+      "core_concept": 0.175,
+      "learning_objective": 0.15,
+      "hook": 0.225,
+      "storytelling": 0.22,
+      "example_analogy": 0.12,
+      "technical_terms": 0.0,
+      "takeaway": 0.102
+    },
+    "reasons": [
+      "Meaningfully distinct across topic, concept, hook, analogy, and takeaway.",
+      "Max embedding cosine similarity: 0.691"
+    ]
+  },
+  "grounding": {
+    "grounded": false,
+    "note": "Disabled",
+    "sources": []
+  },
+  "backlog_id": "BT-015"
+}

@@ -161,8 +161,8 @@
     "topic": "REST API vs GraphQL vs gRPC: which one should you actually pick?",
     "core_concept": "API communication protocol trade-offs",
     "learning_objective": "Select REST, GraphQL, or gRPC based on payload flexibility and internal latency",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture"
   },
   {
     "id": "BT-016",

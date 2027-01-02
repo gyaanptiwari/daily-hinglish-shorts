@@ -160,5 +160,30 @@
     "main_takeaway": "Real-time streaming gives low latency but high cost; batch processing handles high volume cheaply when delay is acceptable.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2027-01-01_morning_batch-vs-streaming-pipelines.json"
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "morning",
+    "title": "REST API vs GraphQL vs gRPC: Kab kya use karein?",
+    "slug": "rest-vs-graphql-vs-grpc-architecture",
+    "domain": "Software Engineering",
+    "category": "software",
+    "core_concept": "API protocol selection based on network payload, latency, and client coupling",
+    "learning_objective": "Master when to choose REST for standard CRUD, GraphQL for flexible client queries, and gRPC for high-speed microservices.",
+    "hook": "Mobile app ka dashboard load hone mein 4 seconds lag rahe hain? Galat API protocol chun liya hai!",
+    "creative_style": "PROBLEM-SOLUTION",
+    "storytelling_angle": "Debugging a slow mobile app feed and backend microservice communication lag",
+    "analogy_or_example": "Ordering food at a restaurant: REST is a fixed menu, GraphQL is customizing every ingredient, and gRPC is a direct walkie-talkie to the chef.",
+    "key_terms": [
+      "REST",
+      "GraphQL",
+      "gRPC",
+      "Protocol Buffers",
+      "Over-fetching",
+      "HTTP/2"
+    ],
+    "main_takeaway": "Choose REST for public CRUD, GraphQL for frontend flexibility, and gRPC for internal low-latency microservices.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture.json"
   }
 ]

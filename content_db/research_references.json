@@ -1,5 +1,14 @@
 [
   {
+    "run_id": "2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture",
+    "date": "2027-01-02",
+    "domain": "Software Engineering",
+    "topic": "REST API vs GraphQL vs gRPC: Kab kya use karein?",
+    "grounded": false,
+    "grounding_note": "Disabled",
+    "source_urls": []
+  },
+  {
     "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
     "date": "2027-01-01",
     "domain": "Databricks",

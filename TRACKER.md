@@ -1,9 +1,10 @@
 # Daily Hinglish Tech Shorts — Content Log
 
-**Total:** 12 · **Ready to Upload:** 8 · **Uploaded:** 4 · **Failed:** 0
+**Total:** 13 · **Ready to Upload:** 8 · **Uploaded:** 5 · **Failed:** 0
 
 | Date | Slot | Domain | Visual | Mode | Dedup | Status | Title | Dur | Size | Video | Kits |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| 2027-01-02 | `morning` | Software Engineering | `tech-hybrid-reel` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/jFZ-6VRZqMs) | REST API vs GraphQL vs gRPC: Kab kya use karein? | 88.1s | 5.8 MB | `output/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture.mp4` | `output/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture_UPLOAD_KIT.txt` |
 | 2027-01-01 | `morning` | Data Engineering | `halftone-dossier` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/KWuibHIHnd8) | Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi? | 30.8s | 21.5 MB | `output/2027-01-01_morning_batch-vs-streaming-pipelines.mp4` | `output/2027-01-01_morning_batch-vs-streaming-pipelines_UPLOAD_KIT.txt` |
 | 2027-01-01 | `morning` | Databricks | `tech-hybrid-reel` | EDUCATIONAL | `PASS` | [YT](https://youtube.com/shorts/ihVK5x5fw4c) | Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu | 42.3s | 3.3 MB | `output/2027-01-01_morning_delta-lake-acid-transactions-explained.mp4` | `output/2027-01-01_morning_delta-lake-acid-transactions-explained_UPLOAD_KIT.txt` |
 | 2026-12-31 | `morning` | Artificial Intellige | `halftone-dossier` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/tGvADDZgpfU) | How RAG Stops LLMs From Hallucinating Company Answers | 47.2s | 30.7 MB | `output/2026-12-31_morning_how-rag-stops-llm-hallucinations.mp4` | `output/2026-12-31_morning_how-rag-stops-llm-hallucinations_UPLOAD_KIT.txt` |
