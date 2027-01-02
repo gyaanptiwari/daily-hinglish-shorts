@@ -1,9 +1,10 @@
 # Daily Hinglish Tech Shorts — Content Log
 
-**Total:** 13 · **Ready to Upload:** 8 · **Uploaded:** 5 · **Failed:** 0
+**Total:** 14 · **Ready to Upload:** 8 · **Uploaded:** 6 · **Failed:** 0
 
 | Date | Slot | Domain | Visual | Mode | Dedup | Status | Title | Dur | Size | Video | Kits |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| 2027-01-02 | `afternoon` | Cloud Computing & Di | `halftone-dossier` | COMPARISON | `PASS` | [YT](https://youtube.com/shorts/D7yuO_iBhOs) | Caching Strategies: Cache-Aside vs Write-Through vs Write-Back | 69.2s | 44.4 MB | `output/2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through.mp4` | `output/2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through_UPLOAD_KIT.txt` |
 | 2027-01-02 | `morning` | Software Engineering | `tech-hybrid-reel` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/jFZ-6VRZqMs) | REST API vs GraphQL vs gRPC: Kab kya use karein? | 88.1s | 5.8 MB | `output/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture.mp4` | `output/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture_UPLOAD_KIT.txt` |
 | 2027-01-01 | `morning` | Data Engineering | `halftone-dossier` | PROBLEM-SOLUTION | `PASS` | [YT](https://youtube.com/shorts/KWuibHIHnd8) | Batch vs Streaming Pipelines: Real-Time Sab Kuch Kyun Nahi? | 30.8s | 21.5 MB | `output/2027-01-01_morning_batch-vs-streaming-pipelines.mp4` | `output/2027-01-01_morning_batch-vs-streaming-pipelines_UPLOAD_KIT.txt` |
 | 2027-01-01 | `morning` | Databricks | `tech-hybrid-reel` | EDUCATIONAL | `PASS` | [YT](https://youtube.com/shorts/ihVK5x5fw4c) | Delta Lake ACID Transactions: Parquet Aur JSON Log Ka Jaadu | 42.3s | 3.3 MB | `output/2027-01-01_morning_delta-lake-acid-transactions-explained.mp4` | `output/2027-01-01_morning_delta-lake-acid-transactions-explained_UPLOAD_KIT.txt` |

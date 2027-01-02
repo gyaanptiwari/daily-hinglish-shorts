@@ -13,6 +13,19 @@
     "status": "READY"
   },
   {
+    "run_id": "2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through",
+    "date": "2027-01-02",
+    "slot": "afternoon",
+    "slot_time_ist": "11:00 AM IST",
+    "domain": "Cloud Computing & Distributed Systems",
+    "creative_style": "COMPARISON",
+    "visual_style": "halftone-dossier",
+    "audience_level": "intermediate",
+    "title": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
+    "duplication_decision": "PASS",
+    "status": "READY"
+  },
+  {
     "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
     "date": "2027-01-01",
     "slot": "morning",

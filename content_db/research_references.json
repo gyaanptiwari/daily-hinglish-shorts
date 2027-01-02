@@ -9,6 +9,15 @@
     "source_urls": []
   },
   {
+    "run_id": "2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through",
+    "date": "2027-01-02",
+    "domain": "Cloud Computing & Distributed Systems",
+    "topic": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
+    "grounded": false,
+    "grounding_note": "Disabled",
+    "source_urls": []
+  },
+  {
     "run_id": "2027-01-01_morning_delta-lake-acid-transactions-explained",
     "date": "2027-01-01",
     "domain": "Databricks",

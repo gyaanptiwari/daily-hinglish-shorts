@@ -1,0 +1,426 @@
+{
+  "title": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
+  "alt_titles": [
+    "Redis Caching Strategy Choose Kaise Karein?",
+    "Cache-Aside vs Write-Through: System Design Mastery"
+  ],
+  "slug": "caching-strategies-cache-aside-vs-write-through",
+  "domain": "Cloud Computing & Distributed Systems",
+  "category": "cloud",
+  "audience_level": "intermediate",
+  "creative_style": "COMPARISON",
+  "core_concept": "Matching caching strategy to read-heavy or write-heavy distributed workloads",
+  "learning_objective": "Master how to choose between Cache-Aside, Write-Through, and Write-Back without causing cache stampedes or data loss.",
+  "storytelling_angle": "Debugging a production system crash caused by wrong caching patterns during peak traffic.",
+  "analogy_or_example": "Comparing cache lookup to a kitchen pantry versus getting ingredients directly from the wholesale market.",
+  "key_terms": [
+    "Cache-Aside",
+    "Write-Through",
+    "Write-Back",
+    "Cache Stampede",
+    "Distributed Cache"
+  ],
+  "main_takeaway": "Pick Cache-Aside for read-heavy apps, Write-Through for strict consistency, and Write-Back only when write throughput matters more than durability.",
+  "hook_line": "Production mein Monday morning traffic aate hi database crash ho gaya, kyunki aapne galat caching strategy choose ki thi.",
+  "cta_text": "Save this for your next system design interview.",
+  "bgm": "mystery",
+  "episode_tag": "TECH EXPLAINER #13",
+  "estimated_duration_sec": 67.5,
+  "description": "Learn the core mechanics of Cache-Aside, Write-Through, and Write-Back caching strategies. Avoid cache stampedes and pick the right pattern for your read-heavy or write-heavy microservices.",
+  "hashtags": [
+    "#systemdesign",
+    "#distributedsystems",
+    "#cloudcomputing",
+    "#redis",
+    "#softwareengineering",
+    "#backend",
+    "#hinglish",
+    "#techshorts",
+    "#scalability",
+    "#architecture",
+    "#devops",
+    "#coding"
+  ],
+  "pinned_comment": "Which caching pattern do you use in production: Cache-Aside or Write-Through? Batao comments mein!",
+  "keywords": [
+    "cache-aside vs write-through",
+    "caching strategies system design",
+    "redis caching patterns",
+    "write-back cache architecture"
+  ],
+  "visual_direction": {
+    "mood": "Clean architectural diagram style with high contrast semantic callouts",
+    "color_palette": "Deep dark slate with emerald green, amber warning, and cyan accent pills",
+    "lighting": "Studio contrast tech explainer lighting",
+    "typography": "Inter sans-serif headers with JetBrains Mono for code snippets",
+    "motion_graphics": "Smooth pipeline flow transitions showing cache hit/miss paths and database write queues"
+  },
+  "sound_design": {
+    "music_mood": "Subtle ambient tech bed with low rhythmic pulse",
+    "sfx_plan": "Impact on hook, whoosh on architectural layer transitions, soft chime on summary matrix",
+    "music_intensity": "Very low under voiceover (-14 LUFS)"
+  },
+  "thumbnail_concept": {
+    "main_visual": "Split architecture diagram comparing Cache-Aside lazy loading versus Write-Through synchronous sync",
+    "headline": "Which Caching Strategy?",
+    "composition": "Centered dual-path node diagram with warning icon on cache miss",
+    "color_direction": "Neon cyan and amber alert accents",
+    "curiosity_element": "Write-Back data loss warning badge"
+  },
+  "source_urls": [],
+  "internal_qc": {
+    "technically_accurate": true,
+    "verified_claims_only": true,
+    "clear_learning_objective": true,
+    "flags": []
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "template": "hook_impact",
+      "eyebrow": "DISTRIBUTED SYSTEMS",
+      "headline": "Database Crash Kyun Hua?",
+      "subtext": "Wrong caching pattern under high load",
+      "narration": "Production mein Monday morning traffic aate hi database crash ho gaya, kyunki aapne galat caching strategy choose ki thi.",
+      "icon": "bolt",
+      "sfx": "impact",
+      "accent_words": [
+        "Database Crash",
+        "galat caching strategy"
+      ],
+      "visual_direction": "Red alert badge over database load spike metric graph",
+      "camera_movement": "push-in",
+      "transition": "clean cut",
+      "visual": {
+        "type": "metric_bars",
+        "bars": [
+          {
+            "label": "DB CPU Usage",
+            "pct": 98,
+            "val": "CRITICAL",
+            "tone": "warn"
+          },
+          {
+            "label": "Cache Hit Ratio",
+            "pct": 12,
+            "val": "LOW",
+            "tone": "warn"
+          },
+          {
+            "label": "Request Latency",
+            "pct": 85,
+            "val": "HIGH",
+            "tone": "accent"
+          }
+        ],
+        "badge": "MONDAY 9 AM INCIDENT",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 2,
+      "template": "fact_card",
+      "eyebrow": "PRODUCTION SCENARIO",
+      "headline": "The Lazy Load Trap",
+      "subtext": "Cache-Aside read miss stampede",
+      "narration": "Team ne Cache-Aside use kiya tha. Jab popular item expire hua, toh hazaaron concurrent requests ek sath database par toot pade—jise cache stampede kehte hain.",
+      "icon": "flame",
+      "sfx": "whoosh",
+      "accent_words": [
+        "Cache-Aside",
+        "cache stampede"
+      ],
+      "visual_direction": "Pipeline flow showing concurrent client requests hitting DB on cache miss",
+      "camera_movement": "pan right",
+      "transition": "smooth crossfade",
+      "visual": {
+        "type": "pipeline_flow",
+        "nodes": [
+          {
+            "label": "1000 Clients",
+            "sub": "Concurrent Read",
+            "tag": "SPIKE",
+            "tone": "warn"
+          },
+          {
+            "label": "Redis Cache",
+            "sub": "Cache Miss!",
+            "tag": "EXPIRED",
+            "tone": "warn"
+          },
+          {
+            "label": "Primary DB",
+            "sub": "Connection Pool Exhausted",
+            "tag": "CRASH",
+            "tone": "warn"
+          }
+        ],
+        "badge": "CACHE STAMPEDE MECHANISM",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 3,
+      "template": "split_compare",
+      "eyebrow": "PATTERN 1 VS 2",
+      "headline": "Cache-Aside vs Write-Through",
+      "subtext": "Lazy loading vs synchronous sync",
+      "narration": "Cache-Aside mein application khud cache aur DB dono ko manage karti hai—read-heavy apps ke liye best. Par Write-Through mein, jab bhi data write hota hai, app pehle cache update karti hai, aur cache background mein DB ko sync karta hai.",
+      "icon": "book",
+      "sfx": "none",
+      "accent_words": [
+        "Cache-Aside",
+        "Write-Through"
+      ],
+      "visual_direction": "Side by side comparison of read-heavy lazy load vs sync write paths",
+      "camera_movement": "steady",
+      "transition": "clean cut",
+      "visual": {
+        "type": "split_compare",
+        "left": {
+          "title": "CACHE-ASIDE",
+          "tag": "Read-Heavy",
+          "items": [
+            "App checks cache first",
+            "If miss, query DB & populate",
+            "Risk of cache stampede"
+          ]
+        },
+        "right": {
+          "title": "WRITE-THROUGH",
+          "tag": "Strict Consistency",
+          "items": [
+            "App writes to cache",
+            "Cache writes synchronously to DB",
+            "Zero stale read risk"
+          ]
+        },
+        "badge": "ARCHITECTURE PATTERNS",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 4,
+      "template": "fact_card",
+      "eyebrow": "PATTERN 3",
+      "headline": "Write-Back Caching",
+      "subtext": "Asynchronous batch writes for extreme throughput",
+      "narration": "Teesra pattern hai Write-Back, jahan app sirf cache mein likhti hai aur turant fast response milti hai. Cache asynchronous tarike se baad mein database mein batch write karta hai.",
+      "icon": "rocket",
+      "sfx": "whoosh",
+      "accent_words": [
+        "Write-Back",
+        "asynchronous"
+      ],
+      "visual_direction": "Layer stack showing fast cache write followed by delayed async queue to DB",
+      "camera_movement": "push-in",
+      "transition": "smooth crossfade",
+      "visual": {
+        "type": "layer_stack",
+        "layers": [
+          {
+            "label": "Client Request",
+            "sub": "Instant acknowledgement",
+            "tone": "good"
+          },
+          {
+            "label": "Redis Cache Layer",
+            "sub": "In-memory fast write",
+            "tone": "accent"
+          },
+          {
+            "label": "Async Queue",
+            "sub": "Batch flush to disk",
+            "tone": "info"
+          },
+          {
+            "label": "Relational DB",
+            "sub": "Delayed persistence",
+            "tone": "warn"
+          }
+        ],
+        "badge": "HIGH WRITE THROUGHPUT",
+        "badge_tone": "good"
+      }
+    },
+    {
+      "id": 5,
+      "template": "hook_impact",
+      "eyebrow": "PRODUCTION GOTCHA",
+      "headline": "The Write-Back Danger",
+      "subtext": "Risk of data loss on server failure",
+      "narration": "Lekin savdhaan! Write-Back mein agar Redis server crash ho gaya, toh unwritten data hamesha ke liye gayab ho jayega kyunki DB tak data pahuncha hi nahi tha.",
+      "icon": "skull",
+      "sfx": "impact",
+      "accent_words": [
+        "Write-Back",
+        "data loss"
+      ],
+      "visual_direction": "Warning code snippet highlighting volatile memory state",
+      "camera_movement": "steady",
+      "transition": "clean cut",
+      "visual": {
+        "type": "code_block",
+        "title": "VOLATILE MEMORY RISK",
+        "language": "python",
+        "lines": [
+          {
+            "text": "# Redis in-memory write acknowledged",
+            "role": "normal"
+          },
+          {
+            "text": "redis.set('user:session', payload)",
+            "role": "good"
+          },
+          {
+            "text": "# SERVER CRASH BEFORE ASYNC FLUSH!",
+            "role": "warn",
+            "note": "DATA LOST"
+          },
+          {
+            "text": "# DB state remains stale",
+            "role": "normal"
+          }
+        ],
+        "badge": "DURABILITY TRADE-OFF",
+        "badge_tone": "warn"
+      }
+    },
+    {
+      "id": 6,
+      "template": "fact_card",
+      "eyebrow": "ENGINEERING CHOICE",
+      "headline": "Which One Should You Pick?",
+      "subtext": "Matching workload to caching pattern",
+      "narration": "Decision simple hai: Agar read-heavy e-commerce catalog hai, toh Cache-Aside use karo with random jitter. Financial ledger ke liye Write-Through. Aur IoT sensor logs ke liye jahan write speed zaroori hai, Write-Back use karo.",
+      "icon": "compass",
+      "sfx": "chime",
+      "accent_words": [
+        "Cache-Aside",
+        "Write-Through",
+        "Write-Back"
+      ],
+      "visual_direction": "Comparison matrix mapping workloads to caching strategies",
+      "camera_movement": "pan left",
+      "transition": "smooth crossfade",
+      "visual": {
+        "type": "decision_matrix",
+        "columns": [
+          "Workload",
+          "Pattern",
+          "Risk"
+        ],
+        "rows": [
+          {
+            "metric": "Catalog Reads",
+            "values": [
+              "Cache-Aside",
+              "Stampede"
+            ],
+            "tones": [
+              "good",
+              "warn"
+            ]
+          },
+          {
+            "metric": "User Balance",
+            "values": [
+              "Write-Through",
+              "Latency"
+            ],
+            "tones": [
+              "info",
+              "info"
+            ]
+          },
+          {
+            "metric": "IoT Metrics",
+            "values": [
+              "Write-Back",
+              "Data Loss"
+            ],
+            "tones": [
+              "accent",
+              "warn"
+            ]
+          }
+        ],
+        "badge": "WORKLOAD MAPPING MATRIX",
+        "badge_tone": "info"
+      }
+    },
+    {
+      "id": 7,
+      "template": "cta_outro",
+      "eyebrow": "SUMMARY CHEAT SHEET",
+      "headline": "Mastering Distributed Caching",
+      "subtext": "Quick architectural recap",
+      "narration": "Cache pattern choose karte waqt read vs write ratio aur data durability zaroor check karo. Save this for your next system design interview.",
+      "icon": "sparkles",
+      "sfx": "chime",
+      "accent_words": [
+        "durability",
+        "system design"
+      ],
+      "visual_direction": "Clean recap table summarizing all three caching strategies",
+      "camera_movement": "steady",
+      "transition": "fade out",
+      "visual": {
+        "type": "recap_table",
+        "rows": [
+          {
+            "left": "Cache-Aside",
+            "right": "Best for Read-Heavy Apps",
+            "tone": "good"
+          },
+          {
+            "left": "Write-Through",
+            "right": "Zero Stale Data Risk",
+            "tone": "info"
+          },
+          {
+            "left": "Write-Back",
+            "right": "High Speed, Durability Risk",
+            "tone": "warn"
+          }
+        ],
+        "badge": "SAVE THIS RECAP",
+        "badge_tone": "accent"
+      },
+      "cta_text": "Save this for your next system design interview."
+    }
+  ],
+  "word_count": 197,
+  "slot": "afternoon",
+  "date_ist": "2027-01-02",
+  "generated_at": "2027-01-02T12:35:02.552405+00:00",
+  "generator": "gemini",
+  "duplication_audit": {
+    "decision": "PASS",
+    "method": "lexical+sequence+embedding",
+    "embedding_status": "gemini_embedding_cosine",
+    "max_embedding_cosine": 0.69,
+    "max_overall": 0.143,
+    "closest_title": "REST API vs GraphQL vs gRPC: Kab kya use karein?",
+    "dimensions": {
+      "topic": 0.131,
+      "core_concept": 0.112,
+      "learning_objective": 0.22,
+      "hook": 0.189,
+      "storytelling": 0.166,
+      "example_analogy": 0.19,
+      "technical_terms": 0.0,
+      "takeaway": 0.157
+    },
+    "reasons": [
+      "Meaningfully distinct across topic, concept, hook, analogy, and takeaway.",
+      "Max embedding cosine similarity: 0.690"
+    ]
+  },
+  "grounding": {
+    "grounded": false,
+    "note": "Disabled",
+    "sources": []
+  },
+  "backlog_id": "BT-012"
+}

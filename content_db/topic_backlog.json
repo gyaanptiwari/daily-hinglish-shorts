@@ -128,8 +128,8 @@
     "topic": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
     "core_concept": "Distributed cache read/write consistency",
     "learning_objective": "Match caching strategy to read-heavy, strict-consistency, or write-heavy workloads",
-    "status": "PLANNED",
-    "used_run_id": ""
+    "status": "DONE",
+    "used_run_id": "2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through"
   },
   {
     "id": "BT-013",

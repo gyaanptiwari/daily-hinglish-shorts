@@ -185,5 +185,29 @@
     "main_takeaway": "Choose REST for public CRUD, GraphQL for frontend flexibility, and gRPC for internal low-latency microservices.",
     "duplication_decision": "PASS",
     "script_path": "scripts/2027-01-02_morning_rest-vs-graphql-vs-grpc-architecture.json"
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "afternoon",
+    "title": "Caching Strategies: Cache-Aside vs Write-Through vs Write-Back",
+    "slug": "caching-strategies-cache-aside-vs-write-through",
+    "domain": "Cloud Computing & Distributed Systems",
+    "category": "cloud",
+    "core_concept": "Matching caching strategy to read-heavy or write-heavy distributed workloads",
+    "learning_objective": "Master how to choose between Cache-Aside, Write-Through, and Write-Back without causing cache stampedes or data loss.",
+    "hook": "Production mein Monday morning traffic aate hi database crash ho gaya, kyunki aapne galat caching strategy choose ki thi.",
+    "creative_style": "COMPARISON",
+    "storytelling_angle": "Debugging a production system crash caused by wrong caching patterns during peak traffic.",
+    "analogy_or_example": "Comparing cache lookup to a kitchen pantry versus getting ingredients directly from the wholesale market.",
+    "key_terms": [
+      "Cache-Aside",
+      "Write-Through",
+      "Write-Back",
+      "Cache Stampede",
+      "Distributed Cache"
+    ],
+    "main_takeaway": "Pick Cache-Aside for read-heavy apps, Write-Through for strict consistency, and Write-Back only when write throughput matters more than durability.",
+    "duplication_decision": "PASS",
+    "script_path": "scripts/2027-01-02_afternoon_caching-strategies-cache-aside-vs-write-through.json"
   }
 ]
